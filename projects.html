@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (function () {
+      var t = localStorage.getItem("theme");
+      if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    })();
+  </script>
+  <script>
+    (function () {
+      var lang = localStorage.getItem("lang") || "en";
+      document.documentElement.setAttribute("data-lang", lang);
+      document.documentElement.setAttribute("lang", lang === "zh" ? "zh-CN" : "en");
+    })();
+  </script>
+  <title>Projects — Silvia YU</title>
+  <meta name="description" content="Projects by Silvia YU — digital products, learning experiences, psychology-informed work, and visual communication." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%234f76c2'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>S</text></svg>" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="logo" href="index.html">
+        <span class="logo-mark">S</span>
+        Silvia YU
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 6.34-1.41 1.41"/></svg>
+      </button>
+      <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch to Chinese">
+        <span class="lang-label">中文</span>
+      </button>
+      <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="nav-menu">
+        <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+        <li><a href="resume.html" data-i18n="nav.resume">Resume</a></li>
+        <li><a href="Yangpeihua%20YU_EDS457_Reflective%20Report.html" data-i18n="nav.reflective">Reflective report</a></li>
+        <li><a href="projects.html" class="active" data-i18n="nav.projects">Projects</a></li>
+        <li><a href="contact.html" data-i18n="nav.contact">Contact Me</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container reveal">
+        <span class="eyebrow" data-i18n="projects.eyebrow">Things I've made</span>
+        <h1 data-i18n="projects.heading">Projects</h1>
+        <p data-i18n="projects.hero.p">A collection of digital products, learning experiences, psychology-informed projects, and visual communication work.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:1.5rem;">
+      <div class="container">
+        <div class="filter-bar reveal" role="group" aria-label="Filter projects">
+          <button class="filter-btn active" data-filter="all" aria-pressed="true" data-i18n="projects.filter.all">All</button>
+          <button class="filter-btn" data-filter="digital-products" aria-pressed="false" data-i18n="projects.filter.digital">Digital Products</button>
+          <button class="filter-btn" data-filter="learning-education" aria-pressed="false" data-i18n="projects.filter.learning">Learning &amp; Education</button>
+          <button class="filter-btn" data-filter="psychology-wellbeing" aria-pressed="false" data-i18n="projects.filter.psych">Psychology &amp; Wellbeing</button>
+          <button class="filter-btn" data-filter="visual-communication" aria-pressed="false" data-i18n="projects.filter.visual">Visual Communication</button>
+        </div>
+
+        <!--
+          Project cards are rendered by JavaScript from the PROJECTS data
+          array in js/main.js — edit that array to add, remove, or update
+          projects (title, description, tags, categories, thumbnail, link).
+        -->
+        <div class="projects-grid" id="projects-grid"></div>
+
+        <!-- Mini project: Weather Lookup -->
+        <div class="todo-app reveal" id="weather-app">
+          <header class="todo-head">
+            <span class="todo-badge" data-i18n="projects.mini.badge">Mini project</span>
+            <h2 data-i18n="projects.mini.weather.title">Weather Lookup</h2>
+            <p data-i18n="projects.mini.weather.desc">Type a city name and find out how it's feeling right now.</p>
+          </header>
+
+          <form class="weather-form" id="weather-form" autocomplete="off">
+            <div class="weather-input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="weather-search-icon" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="weather-city" name="city" maxlength="40" placeholder="e.g. Beijing, Shanghai, 苏州, London" data-i18n-placeholder="projects.mini.weather.placeholder" required aria-autocomplete="list" aria-controls="weather-suggestions" aria-expanded="false" />
+              <div class="weather-suggestions" id="weather-suggestions" role="listbox" hidden></div>
+            </div>
+            <button type="submit" class="btn btn-primary weather-search-btn" id="weather-search-btn" data-i18n="projects.mini.weather.search">Search</button>
+          </form>
+
+          <div class="weather-result" id="weather-result" hidden>
+            <!-- Populated by main.js -->
+          </div>
+
+          <div class="weather-error" id="weather-error" hidden></div>
+        </div>
+
+        <!-- Mini project: interactive Task Planner -->
+        <div class="todo-app reveal" id="todo-app">
+          <header class="todo-head">
+            <span class="todo-badge" data-i18n="projects.mini.badge">Mini project</span>
+            <h2 data-i18n="projects.mini.planner.title">Task Planner</h2>
+            <p data-i18n-html="projects.mini.planner.desc">Write the task, pick a date, choose an emoji and how important it is, then press <strong>Add</strong>.</p>
+          </header>
+
+          <!-- Cloud sync status (updated by main.js) -->
+          <div class="sync-status" id="sync-status" role="status" aria-live="polite">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span class="sync-text" data-i18n="projects.mini.planner.sync">Connecting…</span>
+          </div>
+
+          <form class="todo-form" id="todo-form" autocomplete="off">
+            <div class="todo-field">
+              <label for="todo-input" data-i18n="projects.mini.planner.task">Task</label>
+              <input type="text" id="todo-input" name="task" maxlength="140"
+                     placeholder="e.g. Finish project proposal" data-i18n-placeholder="projects.mini.planner.taskPh" required />
+            </div>
+
+            <div class="todo-row">
+              <div class="todo-field">
+                <label for="todo-date" data-i18n="projects.mini.planner.date">Date</label>
+                <input type="date" id="todo-date" name="date" required />
+              </div>
+              <div class="todo-field">
+                <span class="todo-picker-label" id="priority-label" data-i18n="projects.mini.planner.importance">Importance</span>
+                <div class="priority-picker" role="radiogroup" aria-labelledby="priority-label">
+                  <button type="button" class="priority-btn" data-priority="low" role="radio" aria-checked="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    <span data-i18n="projects.mini.planner.low">Low</span>
+                  </button>
+                  <button type="button" class="priority-btn" data-priority="medium" role="radio" aria-checked="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    <span data-i18n="projects.mini.planner.medium">Medium</span>
+                  </button>
+                  <button type="button" class="priority-btn" data-priority="high" role="radio" aria-checked="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    <span data-i18n="projects.mini.planner.high">High</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="todo-field">
+              <span class="todo-picker-label" id="emoji-label" data-i18n-html="projects.mini.planner.emoji">Emoji <span class="todo-optional">(optional)</span></span>
+              <div class="emoji-picker" role="group" aria-labelledby="emoji-label">
+                <button type="button" class="emoji-btn" data-emoji="📌" aria-pressed="false">📌</button>
+                <button type="button" class="emoji-btn" data-emoji="📝" aria-pressed="false">📝</button>
+                <button type="button" class="emoji-btn" data-emoji="📚" aria-pressed="false">📚</button>
+                <button type="button" class="emoji-btn" data-emoji="💡" aria-pressed="false">💡</button>
+                <button type="button" class="emoji-btn" data-emoji="🎯" aria-pressed="false">🎯</button>
+                <button type="button" class="emoji-btn" data-emoji="🏃" aria-pressed="false">🏃</button>
+                <button type="button" class="emoji-btn" data-emoji="🛒" aria-pressed="false">🛒</button>
+                <button type="button" class="emoji-btn" data-emoji="💼" aria-pressed="false">💼</button>
+                <button type="button" class="emoji-btn" data-emoji="🎨" aria-pressed="false">🎨</button>
+                <button type="button" class="emoji-btn" data-emoji="🧠" aria-pressed="false">🧠</button>
+                <button type="button" class="emoji-btn" data-emoji="🌱" aria-pressed="false">🌱</button>
+                <button type="button" class="emoji-btn" data-emoji="🏥" aria-pressed="false">🏥</button>
+                <button type="button" class="emoji-btn" data-emoji="✨" aria-pressed="false">✨</button>
+                <button type="button" class="emoji-btn" data-emoji="🎉" aria-pressed="false">🎉</button>
+                <button type="button" class="emoji-btn" data-emoji="🐱" aria-pressed="false">🐱</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary todo-add" id="todo-add-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span class="todo-add-label" data-i18n="projects.mini.planner.add">Add</span>
+            </button>
+          </form>
+
+          <div class="todo-meta">
+            <span class="todo-count" id="todo-count" aria-live="polite" data-i18n="projects.mini.planner.loading">Loading…</span>
+            <button type="button" class="todo-clear" id="todo-clear" hidden data-i18n="projects.mini.planner.clear">Clear completed</button>
+          </div>
+
+          <ul class="todo-list" id="todo-list">
+            <!-- Skeleton rows shown during the initial fetch -->
+            <li class="todo-skeleton" aria-hidden="true"><span class="sk sk-check"></span><span class="sk sk-line"></span></li>
+            <li class="todo-skeleton" aria-hidden="true"><span class="sk sk-check"></span><span class="sk sk-line"></span></li>
+            <li class="todo-skeleton" aria-hidden="true"><span class="sk sk-check"></span><span class="sk sk-line"></span></li>
+          </ul>
+
+          <p class="todo-list-empty" id="todo-empty" hidden data-i18n="projects.mini.planner.empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Nothing on the list yet — add your first task above.
+          </p>
+        </div>
+
+        <!-- Mini project: World Time -->
+        <div class="todo-app reveal" id="world-time-app">
+          <header class="todo-head">
+            <span class="todo-badge" data-i18n="projects.mini.badge">Mini project</span>
+            <h2 data-i18n="projects.mini.worldtime.title">World Time</h2>
+            <p data-i18n="projects.mini.worldtime.desc">Enter a city to see what time it is right now, anywhere in the world.</p>
+          </header>
+
+          <form class="world-time-form" id="world-time-form" autocomplete="off">
+            <div class="world-time-input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="world-time-icon" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <input type="text" id="world-time-city" name="city" maxlength="40" placeholder="e.g. London, Tokyo, Sydney" data-i18n-placeholder="projects.mini.worldtime.placeholder" required />
+            </div>
+            <button type="submit" class="btn btn-primary world-time-btn" id="world-time-search-btn" data-i18n="search">Search</button>
+          </form>
+
+          <div class="world-time-result" id="world-time-result" hidden>
+            <!-- Populated by main.js -->
+          </div>
+
+          <div class="world-time-error" id="world-time-error" hidden></div>
+        </div>
+
+        <!-- Mini project: History Timeline -->
+        <div class="todo-app reveal" id="history-timeline-card">
+          <header class="todo-head">
+            <span class="todo-badge" data-i18n="projects.mini.badge">Mini project</span>
+            <h2 data-i18n="projects.mini.history.title">History Timeline</h2>
+            <p data-i18n="projects.mini.history.desc">A vintage, scrollable timeline placing European powers and Chinese dynasties on the same scale — three millennia at a glance.</p>
+          </header>
+
+          <p class="history-teaser" data-i18n="projects.mini.history.teaser">
+            Every block is positioned strictly by its years: Europe above the axis, China below.
+            Overlapping empires are stacked in separate lanes so nothing collides.
+          </p>
+
+          <a class="btn btn-primary history-open-btn" href="history-timeline.html" target="_blank" rel="noopener" data-i18n="projects.mini.history.open">Open the timeline →</a>
+        </div>
+
+        <!-- Mini project: English Word Quiz -->
+        <div class="todo-app reveal" id="english-quiz-card">
+          <header class="todo-head">
+            <span class="todo-badge" data-i18n="projects.mini.badge">Mini project</span>
+            <h2 data-i18n="projects.mini.quiz.title">English Word Quiz</h2>
+            <p data-i18n="projects.mini.quiz.desc">A sweet picture quiz for little learners aged 3–6. Match the photo to the right English word!</p>
+          </header>
+
+          <p class="history-teaser" data-i18n="projects.mini.quiz.teaser">
+            Three questions, four pictures, and a whole lot of celebration —
+            wrong answers get a red cross, right answers get a green check,
+            and the word is spoken aloud so kids hear the pronunciation too.
+          </p>
+
+          <a class="btn btn-primary history-open-btn" href="english-quiz.html" target="_blank" rel="noopener" data-i18n="projects.mini.quiz.open">Open the quiz →</a>
+        </div>
+
+        <!-- Mini project: Gravity Sandbox -->
+        <div class="todo-app reveal" id="physics-gravity-card">
+          <header class="todo-head">
+            <span class="todo-badge" data-i18n="projects.mini.badge">Mini project</span>
+            <h2 data-i18n="projects.mini.gravity.title">Gravity Sandbox</h2>
+            <p data-i18n="projects.mini.gravity.desc">A futuristic N-body playground — fling planets, watch them attract, collide, and merge under real gravity.</p>
+          </header>
+
+          <p class="history-teaser" data-i18n="projects.mini.gravity.teaser">
+            Slingshot new bodies with the mouse, tune gravity and universe expansion with sliders,
+            or jump straight into a ready-made Galaxy or a Binary star system.
+          </p>
+
+          <a class="btn btn-primary history-open-btn" href="physics-gravity.html" target="_blank" rel="noopener" data-i18n="projects.mini.gravity.open">Open the simulation →</a>
+        </div>
+
+        <!-- Mini project: daily decision desk -->
+        <div class="todo-app reveal" id="decision-desk-card">
+          <header class="todo-head">
+            <span class="todo-badge" data-i18n="projects.mini.badge">Mini project</span>
+            <h2 data-i18n="projects.mini.decision.title">Any Answer — A Quiet Decision Desk</h2>
+            <p data-i18n="projects.mini.decision.desc">A calm little desk for everyday hesitations — what to eat, which of two options, a small wish, or what to do first.</p>
+          </header>
+
+          <p class="history-teaser" data-i18n="projects.mini.decision.teaser">
+            Six gentle tools in one place: a meal picker, a coin, a wish tube, a wheel, a dice, and a “what first” drawer.
+            Every pick can be re-rolled without pressure, and lists plus confirmed decisions stay only in your browser.
+          </p>
+
+          <a class="btn btn-primary history-open-btn" href="decision-tool.html" target="_blank" rel="noopener" data-i18n="projects.mini.decision.open">Open the decision desk →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container fun-fact">
+      <span class="label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span data-i18n="footer.funFact">Fun fact about me</span>
+      </span>
+      <p>I can turn a five-minute break into a two-hour rabbit hole, remember oddly specific details, and never say no to trying something delightfully random.</p>
+    </div>
+    <div class="container footer-bottom">
+      <p data-i18n="footer.copy">© 2026 Silvia YU · Made with warmth and lots of coffee.</p>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="footer.linkHome">Home</a>
+        <a href="resume.html" data-i18n="footer.linkResume">Resume</a>
+        <a href="projects.html" data-i18n="footer.linkProjects">Projects</a>
+        <a href="contact.html" data-i18n="footer.linkContact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

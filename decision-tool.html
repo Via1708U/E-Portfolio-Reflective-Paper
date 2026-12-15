@@ -1,0 +1,3389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script>
+  (function () {
+    var lang = localStorage.getItem("lang");
+    if (lang !== "zh" && lang !== "en") lang = "en";
+    document.documentElement.setAttribute("data-lang", lang);
+    document.documentElement.setAttribute("lang", lang === "zh" ? "zh-CN" : "en");
+  })();
+</script>
+<title>随便有答案 · 个人日常决策工具</title>
+<meta name="description" content="一个安静、轻松的个人日常决策小工具：这顿吃什么、纠结硬币、心愿签筒、随心转盘、决定骰子、先做哪个。" />
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --bg-soft: #e7edf6;
+    --surface: #ffffff;
+    --surface-2: #e7edf6;
+    --ink: #28324a;
+    --ink-soft: #5c6c88;
+    --muted: #6e7f99;
+    --line: #dbe4f0;
+    --sage: #5f9e85;
+    --sage-deep: #4f76c2;
+    --sage-soft: #e1eee8;
+    --apricot: #9a86cf;
+    --apricot-deep: #7c66b5;
+    --apricot-soft: #efeaf9;
+    --blue: #4f76c2;
+    --blue-deep: #3b5da0;
+    --blue-soft: #e1eaf8;
+    --primary: #4f76c2;
+    --primary-dark: #3b5da0;
+    --primary-soft: #e1eaf8;
+    --primary-text: #3b5da0;
+    --radius: 20px;
+    --radius-sm: 12px;
+    --shadow: 0 2px 8px rgba(55, 75, 120, 0.08);
+    --font: "Times New Roman", "Songti SC", "SimSun", "PingFang SC", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 2px solid var(--blue-deep); outline-offset: 2px; border-radius: 6px; }
+
+  /* ---------------- top bar ---------------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; gap: 18px;
+    padding: 15px 26px;
+    background: rgba(243, 246, 251, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .brand-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 4px rgba(79, 118, 194, 0.22);
+  }
+  .brand-name { font-size: 1.12rem; letter-spacing: 0.08em; font-weight: 600; }
+  .tagline { margin: 0; color: var(--ink-soft); font-size: 0.98rem; }
+  .storage-note { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+  .lang-toggle {
+    margin-left: auto;
+    flex-shrink: 0;
+    min-width: 46px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .lang-toggle:hover {
+    background: var(--primary-soft);
+    border-color: rgba(79, 118, 194, 0.45);
+    color: var(--primary-text);
+  }
+
+  /* ---------------- layout ---------------- */
+  .layout {
+    display: grid;
+    grid-template-columns: 212px minmax(0, 1fr);
+    height: calc(100dvh - 57px);
+    min-height: 420px;
+  }
+  .rail {
+    border-right: 1px solid var(--line);
+    padding: 18px 12px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    gap: 16px;
+    overflow: auto;
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .rail nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-soft);
+    font: inherit; font-size: 0.94rem; text-align: left;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-item:hover { background: var(--surface-2); color: var(--ink); }
+  .nav-item[aria-current="true"] {
+    background: var(--primary-soft);
+    border-color: rgba(79, 118, 194, 0.25);
+    color: var(--primary-text);
+  }
+  .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.8; }
+  .nav-sep { height: 1px; background: var(--line); margin: 8px 6px; }
+  .rail-bottom { border-top: 1px solid var(--line); padding-top: 14px; }
+  .rail-note { margin: 0 0 10px; font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+  .main { overflow: auto; padding: 24px 28px 64px; }
+
+  /* ---------------- views ---------------- */
+  .view { display: none; }
+  .view.active { display: block; }
+  .view-head { margin-bottom: 18px; max-width: 820px; }
+  .view-head h1 { margin: 0 0 4px; font-size: 1.5rem; font-weight: 600; letter-spacing: 0.02em; }
+  .view-head p { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 358px;
+    gap: 20px;
+    align-items: start;
+  }
+  .col-settings { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .col-result { min-width: 0; }
+  .result-sticky { position: sticky; top: 6px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card + .card { margin-top: 0; }
+
+  /* ---------------- form bits ---------------- */
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  .label { display: block; font-size: 0.9rem; color: var(--ink); margin-bottom: 7px; }
+  .label .label-note { color: var(--muted); font-size: 0.8rem; }
+  .muted { color: var(--muted); font-size: 0.85rem; }
+  .tiny-note { margin: 10px 2px 0; color: var(--muted); font-size: 0.78rem; line-height: 1.5; }
+
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit; font-size: 0.94rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(79, 118, 194, 0.18);
+  }
+  textarea { resize: vertical; min-height: 110px; line-height: 1.7; }
+  input[type="checkbox"] { accent-color: var(--sage-deep); width: 16px; height: 16px; cursor: pointer; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 7px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-soft);
+    font: inherit; font-size: 0.88rem;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .chip:hover { background: var(--surface-2); }
+  .chip[aria-checked="true"], .chip.on {
+    background: var(--primary-soft);
+    border-color: rgba(79, 118, 194, 0.45);
+    color: var(--primary-text);
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit; font-size: 0.92rem; font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+  .btn.primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+  .btn.primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+  .btn.ghost { background: transparent; border-color: var(--line); color: var(--ink-soft); }
+  .btn.ghost:hover { background: var(--surface-2); color: var(--ink); }
+  .btn.subtle { background: var(--surface-2); border-color: var(--line); }
+  .btn.small { padding: 6px 13px; font-size: 0.84rem; border-radius: 999px; }
+  .btn.danger { color: #a23b3b; border-color: #edcccc; background: #fdf1f1; }
+  .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+  .row { display: flex; gap: 9px; align-items: center; }
+  .row.between { justify-content: space-between; }
+  .row.wrap { flex-wrap: wrap; margin-top: 12px; }
+  .row .btn { flex-shrink: 0; }
+
+  details.advanced {
+    margin: 6px 0 4px;
+    border-top: 1px dashed var(--line);
+    padding-top: 12px;
+  }
+  details.advanced summary {
+    cursor: pointer;
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+    list-style: none;
+    display: flex; align-items: center; gap: 6px;
+  }
+  details.advanced summary::-webkit-details-marker { display: none; }
+  details.advanced summary::before { content: "+"; color: var(--apricot-deep); font-size: 1rem; }
+  details[open].advanced summary::before { content: "−"; }
+  details.advanced > *:not(summary) { margin-top: 14px; }
+
+  /* ---------------- candidates ---------------- */
+  .candidates {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .cand {
+    position: relative;
+    padding: 10px 12px 10px 30px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit; font-size: 0.9rem; text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    word-break: break-word;
+  }
+  .cand::before {
+    content: "";
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    width: 9px; height: 9px; border-radius: 50%;
+    border: 1.5px solid var(--blue);
+  }
+  .cand:hover { border-color: var(--blue); background: var(--primary-soft); }
+  .cand[aria-pressed="true"] {
+    color: var(--muted);
+    text-decoration: line-through;
+    background: var(--bg-soft);
+    border-color: var(--line);
+  }
+  .cand[aria-pressed="true"]::before {
+    background: var(--apricot);
+    border-color: var(--apricot-deep);
+  }
+  .empty-box {
+    margin-top: 10px;
+    padding: 18px 16px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-soft);
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .empty-box b { color: var(--ink); font-weight: 600; }
+
+  /* ---------------- result card ---------------- */
+  .result-card {
+    background: linear-gradient(180deg, #ffffff 0%, #eff4fb 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .result-kicker {
+    margin: 0 0 10px;
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--primary-text);
+  }
+  .result-main {
+    margin: 0;
+    font-size: 1.28rem;
+    line-height: 1.55;
+    min-height: 3.1em;
+    color: var(--ink);
+    word-break: break-word;
+  }
+  .result-note {
+    margin: 10px 0 0;
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    min-height: 1.4em;
+  }
+  .result-feedback {
+    margin: 8px 0 0;
+    font-size: 0.9rem;
+    color: var(--primary-dark);
+    min-height: 1.4em;
+  }
+  .result-actions {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .result-actions .btn { flex: 1 1 auto; }
+
+  /* ---------------- coin ---------------- */
+  .coin-stage {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 6px;
+    padding: 16px 0 8px;
+    perspective: 900px;
+  }
+  .coin {
+    width: 118px; height: 118px;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(0deg);
+  }
+  .coin-face {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    padding: 12px;
+    text-align: center;
+    font-size: 0.82rem; line-height: 1.35;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border: 2px solid #c9d5ea;
+    background:
+      radial-gradient(circle at 32% 28%, #ffffff 0%, #e8eff9 55%, #d5e2f3 100%);
+    color: #3b5da0;
+    box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.6), 0 10px 22px rgba(55, 75, 120, 0.14);
+  }
+  .coin-face.b {
+    transform: rotateX(180deg);
+    border-color: #b9cdbe;
+    background: radial-gradient(circle at 32% 28%, #ffffff 0%, #e6f1eb 55%, #d1e5db 100%);
+    color: #3f6f5c;
+  }
+  .coin-shadow {
+    width: 92px; height: 10px; border-radius: 50%;
+    background: rgba(55, 75, 120, 0.12);
+    filter: blur(2px);
+  }
+  .coin-face span { display: block; max-height: 66px; overflow: hidden; }
+
+  /* ---------------- wish tube ---------------- */
+  .tube-stage { display: flex; justify-content: center; padding: 4px 0 6px; }
+  .tube-svg { width: 196px; height: 232px; display: block; }
+  .tube-svg.give { animation: tubeShake 0.55s ease-in-out 1; }
+  #stickG { transition: transform 0.72s cubic-bezier(0.22, 0.9, 0.3, 1); transform: translateY(84px); }
+  #stickG.rise { transform: translateY(-4px); }
+  .stick-tag { font-size: 12px; fill: #7c66b5; }
+  @keyframes tubeShake {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-3deg); }
+    45% { transform: rotate(3deg); }
+    70% { transform: rotate(-2deg); }
+  }
+
+  /* ---------------- wheel ---------------- */
+  .wheel-stage { display: flex; justify-content: center; padding: 4px 0 10px; }
+  .wheel-wrap { position: relative; width: 100%; max-width: 300px; }
+  #wheelCanvas { width: 100%; aspect-ratio: 1 / 1; display: block; }
+  .wheel-pointer {
+    position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-top: 16px solid var(--primary-dark);
+    filter: drop-shadow(0 2px 2px rgba(55, 75, 120, 0.25));
+  }
+  .opt-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .opt-row .opt-index { width: 20px; color: var(--muted); font-size: 0.8rem; flex-shrink: 0; }
+  .opt-row input { flex: 1; }
+  .icon-btn {
+    width: 32px; height: 32px; flex-shrink: 0;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font: inherit; line-height: 1;
+  }
+  .icon-btn:hover { background: #fdf1f1; color: #a23b3b; border-color: #edcccc; }
+
+  /* ---------------- dice ---------------- */
+  .dice-stage { display: flex; justify-content: center; padding: 10px 0 6px; }
+  .die {
+    width: 96px; height: 96px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 22px rgba(55, 75, 120, 0.12), inset 0 -3px 0 rgba(219, 228, 240, 0.7);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 13px;
+    gap: 2px;
+    transition: transform 0.16s;
+  }
+  .die.rolling { animation: dieRoll 0.66s ease-in-out 1; }
+  @keyframes dieRoll {
+    0% { transform: rotate(0) scale(1); }
+    35% { transform: rotate(-12deg) scale(0.94); }
+    70% { transform: rotate(9deg) scale(1.03); }
+    100% { transform: rotate(0) scale(1); }
+  }
+  .pip { width: 13px; height: 13px; border-radius: 50%; background: var(--apricot-deep); justify-self: center; align-self: center; }
+  .die.number-tile { display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--apricot-deep); }
+
+  /* ---------------- task ---------------- */
+  .task-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .task-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .task-row .t-name { font-size: 0.92rem; word-break: break-word; }
+  .task-row .t-meta { color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
+  .task-row.done { opacity: 0.55; text-decoration: line-through; }
+  .task-row .icon-btn { width: 28px; height: 28px; }
+  .task-form { display: grid; grid-template-columns: 1.4fr 0.7fr 0.8fr auto; gap: 8px; align-items: end; }
+  .task-form .label { margin-bottom: 5px; font-size: 0.82rem; }
+
+  /* ---------------- lists & records ---------------- */
+  .list-row, .record-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    margin-bottom: 9px;
+  }
+  .list-row .r-name { font-size: 0.98rem; }
+  .list-row .r-sub, .record-row .r-sub { color: var(--muted); font-size: 0.78rem; }
+  .row-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .tag-type {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue-deep);
+    font-size: 0.72rem;
+    margin-left: 6px;
+  }
+  .rename-box { display: flex; gap: 6px; margin-top: 6px; }
+  .rename-box input { padding: 6px 9px; font-size: 0.86rem; }
+
+  /* ---------------- toast & banner ---------------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 12px);
+    background: var(--ink); color: #f3f6fb;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    box-shadow: 0 10px 26px rgba(16, 24, 40, 0.24);
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 60;
+    max-width: 90vw;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast button {
+    border: 0; background: transparent;
+    color: #a3baf7; font: inherit; text-decoration: underline;
+    cursor: pointer; padding: 0;
+  }
+  .storage-warn {
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    border: 1px solid #edcccc;
+    border-radius: 12px;
+    background: #fdf1f1;
+    color: #a23b3b;
+    font-size: 0.86rem;
+  }
+  .storage-warn[hidden] { display: none; }
+
+  /* ---------------- responsive ---------------- */
+  @media (max-width: 1120px) {
+    .tool-grid { grid-template-columns: minmax(0, 1fr) 320px; }
+  }
+  @media (max-width: 960px) {
+    .layout { display: block; height: auto; }
+    .rail {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      flex-direction: row; align-items: center;
+      justify-content: flex-start;
+      padding: 10px 14px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scroll-snap-type: x proximity;
+    }
+    .rail nav { flex-direction: row; flex-wrap: nowrap; gap: 6px; }
+    .nav-sep { display: none; }
+    .nav-item {
+      width: auto; white-space: nowrap;
+      padding: 8px 12px; min-height: 38px;
+      scroll-snap-align: start;
+    }
+    .rail-bottom { border-top: 0; padding-top: 0; display: flex; align-items: center; gap: 8px; margin-left: auto; padding-left: 8px; flex-shrink: 0; }
+    .rail-note { display: none; }
+    .main { overflow: visible; padding: 20px 18px 48px; }
+    .tool-grid { grid-template-columns: 1fr; gap: 16px; }
+    .result-sticky { position: static; }
+    .topbar { flex-wrap: wrap; gap: 6px 16px; padding: 12px 16px; }
+    .tagline { font-size: 0.92rem; }
+    .storage-note { width: 100%; margin-left: 0; font-size: 0.78rem; white-space: normal; }
+    .task-form { grid-template-columns: 1fr 1fr; }
+    .task-form .tf-energy, .task-form .tf-add { width: 100%; }
+  }
+  @media (max-width: 700px) {
+    .brand { order: 0; }
+    .lang-toggle { order: 1; }
+    .tagline { order: 2; flex: 1 1 100%; margin: 0; }
+    .storage-note { order: 3; }
+  }
+  @media (max-width: 560px) {
+    .topbar { padding: 11px 14px; }
+    .brand-name { font-size: 1.02rem; }
+    .view-head h1 { font-size: 1.3rem; }
+    .view-head p { font-size: 0.88rem; }
+    .card, .result-card { padding: 15px; border-radius: 16px; }
+    .main { padding: 16px 14px 44px; }
+    .task-form { grid-template-columns: 1fr; }
+    .candidates { grid-template-columns: 1fr 1fr; gap: 7px; }
+    .list-row, .record-row { grid-template-columns: 1fr; }
+    .row-actions { justify-content: flex-start; }
+    .row { flex-wrap: wrap; }
+    .btn { padding: 10px 18px; min-height: 40px; }
+    .btn.small { padding: 7px 14px; min-height: 34px; }
+    .chip { padding: 8px 13px; min-height: 38px; }
+    .icon-btn { width: 36px; height: 36px; }
+    .result-main { font-size: 1.16rem; }
+    .result-note { font-size: 0.8rem; }
+    .toast { bottom: 16px; max-width: calc(100vw - 24px); }
+    .rename-box { flex-wrap: wrap; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    #stickG { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot" aria-hidden="true"></span>
+    <span class="brand-name">随便有答案</span>
+  </div>
+  <p class="tagline">今天，有什么想让我帮你选？</p>
+  <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch to Chinese">
+    <span class="lang-label">中文</span>
+  </button>
+  <p class="storage-note">数据只保存在这台设备的浏览器里</p>
+</header>
+
+<div class="layout">
+  <aside class="rail" aria-label="工具与清单">
+    <nav id="nav">
+      <button class="nav-item" data-view="meal" aria-current="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 12h17"/><path d="M5 12a7 7 0 0 0 14 0"/><path d="M9 5.5c0 1.6 1 1.8 1 3.2"/><path d="M13 4.6c0 1.8-1 2-1 3.6"/></svg>
+        <span>这顿吃什么</span>
+      </button>
+      <button class="nav-item" data-view="coin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><path d="M9 10.5h6"/><path d="M9 13.5h6"/></svg>
+        <span>纠结硬币</span>
+      </button>
+      <button class="nav-item" data-view="wish">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="8" y="3.5" width="8" height="14" rx="2"/><path d="M8 8h8"/><path d="M6 17.5h12l-2 3H8z"/></svg>
+        <span>心愿签筒</span>
+      </button>
+      <button class="nav-item" data-view="wheel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/><path d="M3.5 12h17"/></svg>
+        <span>随心转盘</span>
+      </button>
+      <button class="nav-item" data-view="dice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><circle cx="9.5" cy="9.5" r="1.2"/><circle cx="14.5" cy="14.5" r="1.2"/></svg>
+        <span>决定骰子</span>
+      </button>
+      <button class="nav-item" data-view="task">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6.5l1.4 1.4L9 5.4"/><path d="M12 7h7"/><path d="M5 13.5l1.4 1.4L9 12.4"/><path d="M12 14h7"/><path d="M5 20h14"/></svg>
+        <span>先做哪个</span>
+      </button>
+      <div class="nav-sep" aria-hidden="true"></div>
+      <button class="nav-item" data-view="lists">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 4.5h10v15l-5-3.6-5 3.6z"/></svg>
+        <span>我的清单</span>
+      </button>
+      <button class="nav-item" data-view="records">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 7.8v4.4l3 1.8"/></svg>
+        <span>决定记录</span>
+      </button>
+    </nav>
+    <div class="rail-bottom">
+      <p class="rail-note">清除浏览器数据会让这些清单和记录一起消失。</p>
+      <button class="btn ghost small" id="btnResetAll">清空本机数据</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="storage-warn" id="storageWarn" hidden>浏览器暂时不能保存数据。这次的选择照常可用，但刷新后可能留不下来。</div>
+
+    <!-- ================= 1. 这顿吃什么 ================= -->
+    <section class="view active" data-view="meal" aria-labelledby="mealTitle">
+      <div class="view-head">
+        <h1 id="mealTitle">这顿吃什么</h1>
+        <p>不用想得很清楚，先挑几个摆在眼前，剩下的交给运气。</p>
+      </div>
+      <div class="tool-grid">
+        <div class="col-settings">
+          <div class="card" id="mealSettings">
+            <div class="field">
+              <span class="label" id="mealModeLabel">用餐方式</span>
+              <div class="chips" role="radiogroup" aria-labelledby="mealModeLabel" id="mealModes">
+                <button class="chip" role="radio" aria-checked="true" data-value="any">都可以</button>
+                <button class="chip" role="radio" aria-checked="false" data-value="home">自己做</button>
+                <button class="chip" role="radio" aria-checked="false" data-value="restaurant">下馆子</button>
+                <button class="chip" role="radio" aria-checked="false" data-value="takeout">点外卖</button>
+                <button class="chip" role="radio" aria-checked="false" data-value="canteen">吃食堂</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="label" id="mealBudgetLabel">预算参考 <span class="label-note">（只是参考，不是实时价格）</span></span>
+              <div class="chips" role="radiogroup" aria-labelledby="mealBudgetLabel" id="mealBudget">
+                <button class="chip" role="radio" aria-checked="true" data-value="any">不限</button>
+                <button class="chip" role="radio" aria-checked="false" data-value="low">15 元以内</button>
+                <button class="chip" role="radio" aria-checked="false" data-value="mid">15–30 元</button>
+                <button class="chip" role="radio" aria-checked="false" data-value="high">30–60 元</button>
+                <button class="chip" role="radio" aria-checked="false" data-value="top">60 元以上</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="label" id="mealTasteLabel">口味偏好 <span class="label-note">（可多选）</span></span>
+              <div class="chips" role="group" aria-labelledby="mealTasteLabel" id="mealTaste">
+                <button class="chip" aria-pressed="false" data-value="nospicy">不吃辣</button>
+                <button class="chip" aria-pressed="false" data-value="spicy">想吃辣</button>
+                <button class="chip" aria-pressed="false" data-value="light">清淡一点</button>
+                <button class="chip" aria-pressed="false" data-value="heavy">重口一点</button>
+              </div>
+            </div>
+
+            <details class="advanced">
+              <summary>更多设置</summary>
+              <div class="field">
+                <label class="label" for="mealCustomInput">加一个自己的菜名或餐馆类型</label>
+                <div class="row">
+                  <input type="text" id="mealCustomInput" maxlength="24" placeholder="比如：楼下那家小馄饨" />
+                  <button class="btn subtle" id="mealAddCustom" type="button">加入</button>
+                </div>
+                <div class="chips" id="mealCustomList" style="margin-top:10px;"></div>
+              </div>
+              <div class="field">
+                <div class="row between">
+                  <label for="mealRestRecent" class="label" style="margin:0;">最近选过的先休息一下</label>
+                  <input type="checkbox" id="mealRestRecent" checked />
+                </div>
+                <p class="tiny-note">打开的选项会避开最近确认过的菜，避免连着几顿都吃一样的。</p>
+                <button class="btn ghost small" id="mealResetRecent" type="button" style="margin-top:8px;">重置最近记录（<span id="mealRecentCount">0</span>）</button>
+              </div>
+            </details>
+
+            <div class="actions">
+              <button class="btn primary" id="mealPick" type="button">帮我选一个</button>
+              <button class="btn ghost" id="mealRefresh" type="button">换一批</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row between">
+              <span class="label" style="margin:0;">现在摆在面前的选项</span>
+              <span class="muted" id="mealBatchHint" aria-live="polite">点击可以暂时排除</span>
+            </div>
+            <div class="candidates" id="mealBatch"></div>
+            <div class="row wrap">
+              <button class="btn ghost small" id="mealRestore" type="button">恢复排除的选项</button>
+              <span class="muted" id="mealExcludedCount"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-result">
+          <div class="result-sticky">
+            <div class="result-card">
+              <p class="result-kicker">这次的结果</p>
+              <p class="result-main" id="mealResultText" aria-live="polite">还没选，先让我想一想。</p>
+              <p class="result-note" id="mealResultNote"></p>
+              <div class="result-actions" id="mealResultActions">
+                <button class="btn primary" data-act="confirm" type="button" disabled>就这个</button>
+                <button class="btn ghost" data-act="again" type="button" disabled>再抽一次</button>
+                <button class="btn ghost" data-act="adjust" type="button" disabled>调整条件</button>
+              </div>
+            </div>
+            <p class="tiny-note">抽到一个结果还不算决定。点「就这个」，才会记进决定记录。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. 纠结硬币 ================= -->
+    <section class="view" data-view="coin" aria-labelledby="coinTitle">
+      <div class="view-head">
+        <h1 id="coinTitle">纠结硬币</h1>
+        <p>两个都行的时候，让硬币替你抛一次。抛完反悔也没关系。</p>
+      </div>
+      <div class="tool-grid">
+        <div class="col-settings">
+          <div class="card">
+            <div class="field">
+              <label class="label" for="coinA">这一面</label>
+              <input type="text" id="coinA" maxlength="28" placeholder="比如：去看电影" />
+            </div>
+            <div class="field">
+              <label class="label" for="coinB">另一面</label>
+              <input type="text" id="coinB" maxlength="28" placeholder="比如：在家休息" />
+            </div>
+            <div class="actions">
+              <button class="btn primary" id="coinFlip" type="button">抛硬币</button>
+              <button class="btn ghost" id="coinSkip" type="button">跳过动画</button>
+            </div>
+          </div>
+          <p class="tiny-note">两面被抽中的机会一样。抛完之后，如果心里已经有答案，也可以直接告诉它。</p>
+        </div>
+
+        <div class="col-result">
+          <div class="result-sticky">
+            <div class="result-card">
+              <p class="result-kicker">硬币这一面</p>
+              <div class="coin-stage">
+                <div class="coin" id="coin" aria-hidden="true">
+                  <div class="coin-face a"><span id="coinFaceAText">去看电影</span></div>
+                  <div class="coin-face b"><span id="coinFaceBText">在家休息</span></div>
+                </div>
+                <div class="coin-shadow"></div>
+              </div>
+              <p class="result-main" id="coinResultText" aria-live="polite">还没抛，先写好两面。</p>
+              <p class="result-feedback" id="coinFeedback"></p>
+              <div class="result-actions" id="coinActions">
+                <button class="btn primary" data-act="confirm" type="button" disabled>就选这个</button>
+                <button class="btn ghost" data-act="again" type="button" disabled>再抛一次</button>
+                <button class="btn ghost" data-act="other" type="button" disabled>其实更想选另一个</button>
+              </div>
+            </div>
+            <p class="tiny-note">「其实更想选另一个」会立刻换到另一面；如果已经记进记录，记录也会跟着改。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. 心愿签筒 ================= -->
+    <section class="view" data-view="wish" aria-labelledby="wishTitle">
+      <div class="view-head">
+        <h1 id="wishTitle">心愿签筒</h1>
+        <p>把想做的小事放进去，抽出一支。做不做都可以，先收着也行。</p>
+      </div>
+      <div class="tool-grid">
+        <div class="col-settings">
+          <div class="card">
+            <div class="field">
+              <label class="label" for="wishText">每行一个小愿望</label>
+              <textarea id="wishText" rows="9" placeholder="每行写一件小事"></textarea>
+              <div class="row wrap">
+                <button class="btn ghost small" id="wishExamples" type="button">换成示例</button>
+                <span class="muted" id="wishCount"></span>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn primary" id="wishDraw" type="button">抽一支签</button>
+              <button class="btn ghost" id="wishSkip" type="button">跳过动画</button>
+            </div>
+          </div>
+          <details class="advanced card" style="margin-top:0;">
+            <summary>存进我的清单</summary>
+            <div class="field" style="margin-top:14px;">
+              <label class="label" for="wishSaveName">给这份心愿起个名字</label>
+              <div class="row">
+                <input type="text" id="wishSaveName" maxlength="20" placeholder="比如：周末的小事" />
+                <button class="btn subtle" id="wishSaveBtn" type="button">保存</button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="col-result">
+          <div class="result-sticky">
+            <div class="result-card">
+              <p class="result-kicker">今天的小期待</p>
+              <div class="tube-stage">
+                <svg class="tube-svg" id="tubeSvg" viewBox="0 0 196 232" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="tubeBody" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#c9d6ea"/>
+                      <stop offset="45%" stop-color="#a9bcdc"/>
+                      <stop offset="100%" stop-color="#8aa2c8"/>
+                    </linearGradient>
+                    <linearGradient id="stickWood" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#eef4ea"/>
+                      <stop offset="60%" stop-color="#e2ecdd"/>
+                      <stop offset="100%" stop-color="#cfdec9"/>
+                    </linearGradient>
+                  </defs>
+
+                  <!-- back rim: behind the stick -->
+                  <ellipse cx="98" cy="78" rx="54" ry="17" fill="#8aa0c2"/>
+                  <ellipse cx="98" cy="76" rx="54" ry="17" fill="#b6c7e0"/>
+
+                  <!-- the stick (drawn between back and front) -->
+                  <g id="stickG">
+                    <rect x="91" y="22" width="14" height="150" rx="7" fill="url(#stickWood)" stroke="#b9cdbe" stroke-width="1"/>
+                    <rect x="91" y="36" width="14" height="7" fill="#9a86cf" opacity="0.85"/>
+                    <text x="98" y="66" text-anchor="middle" class="stick-tag">签</text>
+                  </g>
+
+                  <!-- front body + front lip: covers the lower half of the stick -->
+                  <path d="M44 77 A54 17 0 0 0 152 77 L146 200 Q98 220 50 200 Z" fill="url(#tubeBody)" stroke="#7c97c2" stroke-width="1"/>
+                  <path d="M44 77 A54 17 0 0 0 152 77" fill="none" stroke="#6786b4" stroke-width="2.5"/>
+                  <path d="M52 180 Q98 198 144 180" fill="none" stroke="#93abc9" stroke-width="1.4" opacity="0.8"/>
+                  <text x="98" y="164" text-anchor="middle" font-size="13" fill="#637a9b" opacity="0.8">心愿</text>
+                </svg>
+              </div>
+              <p class="result-main" id="wishResultText" aria-live="polite">签筒空着也安静，先写几句吧。</p>
+              <p class="result-note" id="wishNote">今天不想做也没关系，先收着。</p>
+              <div class="result-actions" id="wishActions">
+                <button class="btn primary" data-act="confirm" type="button" disabled>收下这个</button>
+                <button class="btn ghost" data-act="again" type="button" disabled>再抽一支</button>
+                <button class="btn ghost" data-act="done" type="button" disabled>已经做了，移出</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. 随心转盘 ================= -->
+    <section class="view" data-view="wheel" aria-labelledby="wheelTitle">
+      <div class="view-head">
+        <h1 id="wheelTitle">随心转盘</h1>
+        <p>选项多的时候，交给转盘。它停下时指着谁，就听谁的。</p>
+      </div>
+      <div class="tool-grid">
+        <div class="col-settings">
+          <div class="card">
+            <span class="label">转盘上的选项 <span class="label-note">（每个机会一样）</span></span>
+            <div id="wheelOptions"></div>
+            <div class="row wrap">
+              <button class="btn ghost small" id="wheelAdd" type="button">+ 加一个选项</button>
+            </div>
+            <div class="field" style="margin-top:14px;">
+              <div class="row between">
+                <label class="label" for="wheelNoRepeat" style="margin:0;">本轮不重复抽取</label>
+                <input type="checkbox" id="wheelNoRepeat" />
+              </div>
+              <p class="tiny-note" id="wheelRoundInfo">抽过的选项会在这一轮里先休息。</p>
+            </div>
+            <div class="actions">
+              <button class="btn primary" id="wheelSpin" type="button">开始转动</button>
+              <button class="btn ghost" id="wheelSkip" type="button">跳过动画</button>
+            </div>
+          </div>
+          <div class="card">
+            <label class="label" for="wheelName">把这份选项保存成清单</label>
+            <div class="row">
+              <input type="text" id="wheelName" maxlength="20" placeholder="比如：周末去哪玩" />
+              <button class="btn subtle" id="wheelSave" type="button">保存</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-result">
+          <div class="result-sticky">
+            <div class="result-card">
+              <p class="result-kicker">转盘停下时</p>
+              <div class="wheel-stage">
+                <div class="wheel-wrap">
+                  <div class="wheel-pointer" aria-hidden="true"></div>
+                  <canvas id="wheelCanvas" width="600" height="600" role="img" aria-label="转盘"></canvas>
+                </div>
+              </div>
+              <p class="result-main" id="wheelResultText" aria-live="polite">还没转，先写几个选项。</p>
+              <p class="result-note" id="wheelNote"></p>
+              <div class="result-actions" id="wheelActions">
+                <button class="btn primary" data-act="confirm" type="button" disabled>就选这个</button>
+                <button class="btn ghost" data-act="again" type="button" disabled>再转一次</button>
+                <button class="btn ghost" data-act="resetRound" type="button" style="display:none;">重新开始一轮</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. 决定骰子 ================= -->
+    <section class="view" data-view="dice" aria-labelledby="diceTitle">
+      <div class="view-head">
+        <h1 id="diceTitle">决定骰子</h1>
+        <p>选项不超过六个时，每个机会都一样；也可以直接掷一个数字。</p>
+      </div>
+      <div class="tool-grid">
+        <div class="col-settings">
+          <div class="card">
+            <div class="field">
+              <span class="label" id="diceModeLabel">骰子模式</span>
+              <div class="chips" role="radiogroup" aria-labelledby="diceModeLabel" id="diceMode">
+                <button class="chip" role="radio" aria-checked="true" data-value="options">选项模式</button>
+                <button class="chip" role="radio" aria-checked="false" data-value="number">数字模式</button>
+              </div>
+            </div>
+
+            <div id="diceOptionsPanel">
+              <span class="label">六个面 <span class="label-note">（填几个算几个，至少两个）</span></span>
+              <div id="diceOptions"></div>
+            </div>
+
+            <div id="diceNumbersPanel" hidden>
+              <div class="row" style="align-items:flex-end;">
+                <div class="field" style="flex:1;margin:0;">
+                  <label class="label" for="diceMin">最小值</label>
+                  <input type="number" id="diceMin" step="1" value="1" />
+                </div>
+                <div class="field" style="flex:1;margin:0;">
+                  <label class="label" for="diceMax">最大值</label>
+                  <input type="number" id="diceMax" step="1" value="6" />
+                </div>
+              </div>
+              <p class="tiny-note">整数，包含首尾。上下限写反了会提醒你。</p>
+            </div>
+
+            <div class="empty-box" id="diceError" hidden></div>
+
+            <div class="actions">
+              <button class="btn primary" id="diceRoll" type="button">掷骰子</button>
+              <button class="btn ghost" id="diceSkip" type="button">跳过动画</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-result">
+          <div class="result-sticky">
+            <div class="result-card">
+              <p class="result-kicker">骰子朝上的面</p>
+              <div class="dice-stage">
+                <div class="die" id="diceFace" aria-hidden="true"></div>
+              </div>
+              <p class="result-main" id="diceResultText" aria-live="polite">还没掷，先写好选项或者数字。</p>
+              <p class="result-note" id="diceNote"></p>
+              <div class="result-actions" id="diceActions">
+                <button class="btn primary" data-act="confirm" type="button" disabled>就选这个</button>
+                <button class="btn ghost" data-act="again" type="button" disabled>再掷一次</button>
+              </div>
+            </div>
+            <p class="tiny-note">骰面只是展示，真正的结果以文字为准。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 6. 先做哪个 ================= -->
+    <section class="view" data-view="task" aria-labelledby="taskTitle">
+      <div class="view-head">
+        <h1 id="taskTitle">先做哪个</h1>
+        <p>从手边的小事里挑一件开始。做完就收工，不做也不扣分。</p>
+      </div>
+      <div class="tool-grid">
+        <div class="col-settings">
+          <div class="card">
+            <span class="label">添加一件小事</span>
+            <div class="task-form">
+              <div>
+                <label class="label" for="taskName">事情</label>
+                <input type="text" id="taskName" maxlength="40" placeholder="比如：整理桌面" />
+              </div>
+              <div>
+                <label class="label" for="taskMinutes">预计分钟</label>
+                <input type="number" id="taskMinutes" min="1" max="480" step="1" placeholder="5" />
+              </div>
+              <div class="tf-energy">
+                <label class="label" for="taskEnergy">精力消耗</label>
+                <select id="taskEnergy">
+                  <option value="low">低</option>
+                  <option value="mid" selected>中</option>
+                  <option value="high">高</option>
+                </select>
+              </div>
+              <button class="btn subtle tf-add" id="taskAdd" type="button">添加</button>
+            </div>
+            <div class="empty-box" id="taskError" hidden></div>
+
+            <div class="field" style="margin-top:18px;">
+              <div class="row between">
+                <label class="label" for="taskAvail" style="margin:0;">现在大概有多少时间</label>
+                <select id="taskAvail" style="max-width:150px;">
+                  <option value="15">15 分钟</option>
+                  <option value="30">30 分钟</option>
+                  <option value="45">45 分钟</option>
+                  <option value="60" selected>1 小时</option>
+                  <option value="90">1.5 小时</option>
+                  <option value="120">2 小时</option>
+                  <option value="0">不限</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <div class="row between">
+                <label class="label" for="taskMaxEnergy" style="margin:0;">能接受的精力上限</label>
+                <select id="taskMaxEnergy" style="max-width:150px;">
+                  <option value="low">低</option>
+                  <option value="mid" selected>中</option>
+                  <option value="high">高</option>
+                </select>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn primary" id="taskPick" type="button">帮我挑一件</button>
+              <button class="btn ghost" id="taskResetSkip" type="button">重置跳过的</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row between">
+              <span class="label" style="margin:0;">待选的小事</span>
+              <span class="muted" id="taskCount"></span>
+            </div>
+            <div class="task-list" id="taskList"></div>
+            <div class="task-list" id="taskDoneList"></div>
+          </div>
+        </div>
+
+        <div class="col-result">
+          <div class="result-sticky">
+            <div class="result-card">
+              <p class="result-kicker">要不要先做这件</p>
+              <p class="result-main" id="taskResultText" aria-live="polite">还没挑，先告诉我你现在有多少时间。</p>
+              <p class="result-note" id="taskNote"></p>
+              <div class="result-actions" id="taskActions">
+                <button class="btn primary" data-act="confirm" type="button" disabled>开始做</button>
+                <button class="btn ghost" data-act="again" type="button" disabled>换一件</button>
+                <button class="btn ghost" data-act="skip" type="button" disabled>暂时跳过</button>
+                <button class="btn ghost" data-act="done" type="button" disabled>做完了</button>
+              </div>
+            </div>
+            <p class="tiny-note">现在不想做，也可以晚一点。这里不统计完成了多少。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 我的清单 ================= -->
+    <section class="view" data-view="lists" aria-labelledby="listsTitle">
+      <div class="view-head">
+        <h1 id="listsTitle">我的清单</h1>
+        <p>保存过的转盘选项和心愿，都收在这里。打开就能接着用。</p>
+      </div>
+      <div id="listsList"></div>
+      <div class="empty-box" id="listsEmpty">还没有保存的清单。在「随心转盘」或「心愿签筒」里点保存，就会出现在这里。</div>
+      <p class="tiny-note">清单只存在这台设备的浏览器里。删除后可以在提示条里撤销。</p>
+    </section>
+
+    <!-- ================= 决定记录 ================= -->
+    <section class="view" data-view="records" aria-labelledby="recordsTitle">
+      <div class="view-head">
+        <h1 id="recordsTitle">决定记录</h1>
+        <p>只记录你确认过的决定。抽到但没点头的结果，不会跑进来。</p>
+      </div>
+      <div id="recordsList"></div>
+      <div class="empty-box" id="recordsEmpty">还没有确认过的决定。选一个结果，点「就这个」，它就会出现在这里。</div>
+      <p class="tiny-note">记录只保存在当前浏览器，清除浏览器数据后会一起消失。</p>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var KEY = "suibian_decision_v1";
+  var VIEWS = ["meal", "coin", "wish", "wheel", "dice", "task", "lists", "records"];
+  var REDUCE = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var storageOK = true;
+  var saveTimer = null;
+
+  /* =========================================================
+     Language
+     ========================================================= */
+  var lang = (function () {
+    var d = document.documentElement.getAttribute("data-lang");
+    if (d === "zh" || d === "en") return d;
+    try { return localStorage.getItem("lang") === "zh" ? "zh" : "en"; }
+    catch (e) { return "en"; }
+  })();
+
+  // Chinese source strings -> English. t() falls back to the source string.
+  var I18N = {
+    /* ---------- chrome ---------- */
+    "随便有答案": "Any Answer",
+    "今天，有什么想让我帮你选？": "What would you like me to pick for you today?",
+    "数据只保存在这台设备的浏览器里": "Saved only in this browser on this device",
+    "工具与清单": "Tools and lists",
+    "这顿吃什么": "What to Eat",
+    "纠结硬币": "The Hesitation Coin",
+    "心愿签筒": "Wish Tube",
+    "随心转盘": "The Wheel",
+    "决定骰子": "Decision Dice",
+    "先做哪个": "What First",
+    "我的清单": "My Lists",
+    "决定记录": "Decision Log",
+    "清除浏览器数据会让这些清单和记录一起消失。": "Clearing browser data will erase these lists and records too.",
+    "清空本机数据": "Clear local data",
+    "再点一次，确认清空": "Click again to confirm",
+    "浏览器暂时不能保存数据。这次的选择照常可用，但刷新后可能留不下来。": "This browser can't save data right now. Your picks still work, but they may not survive a refresh.",
+
+    /* ---------- meal ---------- */
+    "不用想得很清楚，先挑几个摆在眼前，剩下的交给运气。": "No need to think it through — put a few options on the table and let luck do the rest.",
+    "用餐方式": "Meal type",
+    "都可以": "Any",
+    "自己做": "Cook at home",
+    "下馆子": "Restaurant",
+    "点外卖": "Takeout",
+    "吃食堂": "Canteen",
+    "预算参考": "Budget guide",
+    "（只是参考，不是实时价格）": "(a rough guide, not live prices)",
+    "不限": "No limit",
+    "15 元以内": "Under ¥15",
+    "15–30 元": "¥15–30",
+    "30–60 元": "¥30–60",
+    "60 元以上": "Over ¥60",
+    "口味偏好": "Taste",
+    "（可多选）": "(choose any)",
+    "不吃辣": "No spicy",
+    "想吃辣": "Craving spicy",
+    "清淡一点": "Lighter",
+    "重口一点": "Heavier",
+    "更多设置": "More settings",
+    "加一个自己的菜名或餐馆类型": "Add your own dish or restaurant type",
+    "加入": "Add",
+    "最近选过的先休息一下": "Rest recently confirmed dishes",
+    "打开的选项会避开最近确认过的菜，避免连着几顿都吃一样的。": "When on, options skip recently confirmed dishes so you don't eat the same thing several meals in a row.",
+    "重置最近记录（": "Reset recent (",
+    "）": ")",
+    "帮我选一个": "Pick one for me",
+    "换一批": "Swap options",
+    "现在摆在面前的选项": "Options on the table",
+    "点击可以暂时排除": "Click to set aside",
+    "恢复排除的选项": "Restore set-aside",
+    "这次的结果": "This round",
+    "还没选，先让我想一想。": "Not yet — let me think for a second.",
+    "就这个": "Go with this",
+    "再抽一次": "Pick again",
+    "调整条件": "Adjust settings",
+    "抽到一个结果还不算决定。点「就这个」，才会记进决定记录。": "A pick isn't a decision yet. Tap “Go with this” to add it to the decision log.",
+    "还没有自定义选项。": "No custom options yet.",
+    "已排除 {0} 个，点一下可以恢复": "{0} set aside — click to restore",
+    "现在排除了 {0} 个选项。": "{0} option(s) set aside.",
+    "按现在的条件，暂时没有合适的选项。": "Nothing fits those settings just yet.",
+    "再点一下恢复": "Click again to restore",
+    "点一下暂时排除": "Click to set aside",
+    "这顿，要不要试试{0}？": "How about {0} this time?",
+    "从面前这 {0} 个还能选的选项里挑出来的。想换的话，可以再抽一次，或者直接换一批。": "Picked from the {0} options still on the table. Want another? Pick again or swap the batch.",
+    "桌面上的选项准备好了，点「帮我选一个」就好。": "The options are ready — just hit “Pick one for me.”",
+    "先换一批，让几个选项出现在桌面上。": "Swap the batch to put a few options on the table.",
+    "桌上还没有选项，先换一批吧。": "The table is empty — swap in a batch first.",
+    "现在展示的选项都被排除了，先恢复几个再选吧。": "All shown options are set aside — restore a few first.",
+    "先写一个菜名或餐馆类型。": "Write a dish name or restaurant type first.",
+    "这个已经在里面了。": "That's already on the list.",
+    "把「{0}」也放上了桌面": "Added “{0}” to the table",
+    "最近记录已经清空了。": "Recent picks cleared.",
+    "现在没有排除中的选项。": "Nothing is set aside right now.",
+    "排除的选项都回来了。": "All set-aside options are back.",
+    "记下了：{0}": "Noted: {0}",
+    "「不吃辣」和「想吃辣」同时打开了，先关掉其中一个吧。": "“No spicy” and “Craving spicy” are both on — turn one of them off first.",
+    "有 {0} 个选项被暂时排除了，点下面的「恢复排除的选项」就能回来。": "{0} options are set aside — use “Restore set-aside” below to bring them back.",
+    "最近选过的正在休息，可以在「更多设置」里重置。": "Recently picked dishes are resting; reset them under “More settings.”",
+    "口味条件可能有点紧。": "The taste filters may be a little tight.",
+    "预算也可以放宽一档。": "Try loosening the budget one step.",
+    "换成「都可以」会多很多选择。": "Choosing “Any” opens up many more options.",
+    "把预算或口味放宽一点点，就有更多选择了。": "Loosen the budget or taste a little and more options will appear.",
+    "移除自定义选项 ": "Remove custom option ",
+
+    /* ---------- coin ---------- */
+    "两个都行的时候，让硬币替你抛一次。抛完反悔也没关系。": "When either is fine, let the coin decide. Changing your mind is allowed.",
+    "这一面": "This side",
+    "另一面": "Other side",
+    "抛硬币": "Flip the coin",
+    "跳过动画": "Skip animation",
+    "两面被抽中的机会一样。抛完之后，如果心里已经有答案，也可以直接告诉它。": "Both sides have the same chance. If you already know the answer, just say so.",
+    "硬币这一面": "The coin says",
+    "还没抛，先写好两面。": "Not flipped yet — fill in both sides.",
+    "就选这个": "Choose this",
+    "再抛一次": "Flip again",
+    "其实更想选另一个": "I'd rather pick the other",
+    "「其实更想选另一个」会立刻换到另一面；如果已经记进记录，记录也会跟着改。": "“I'd rather pick the other” flips straight to the other side — and updates the log if it's already saved.",
+    "硬币停在「{0}」这一面。": "The coin landed on “{0}”.",
+    "好，那就听你的。": "Then let's go with that.",
+    "两面的选项都写一点，才好抛。": "Write both sides before flipping.",
+    "还没抛，先点「抛硬币」。": "Nothing flipped yet — hit “Flip the coin.”",
+
+    /* ---------- wish ---------- */
+    "把想做的小事放进去，抽出一支。做不做都可以，先收着也行。": "Drop in the little things you'd like to do, then draw one. Doing it is optional.",
+    "每行一个小愿望": "One wish per line",
+    "换成示例": "Use examples",
+    "抽一支签": "Draw a stick",
+    "存进我的清单": "Save to my lists",
+    "给这份心愿起个名字": "Name these wishes",
+    "保存": "Save",
+    "今天的小期待": "Today's little wish",
+    "签筒空着也安静，先写几句吧。": "The tube is quiet while empty — write a few lines.",
+    "今天不想做也没关系，先收着。": "No need to do it today; keep it for later.",
+    "收下这个": "Keep this one",
+    "再抽一支": "Draw another",
+    "已经做了，移出": "Did it — remove",
+    "{0} 件小事在签筒里。": "{0} little things in the tube.",
+    "签筒还是空的。": "The tube is still empty.",
+    "今天的小期待：{0}": "Today's little wish: {0}",
+    "抽到的签只是一件小事，不是预言，也不用当成任务。": "This is just a little thing, not a prophecy or a task.",
+    "先写一两件小事，签筒才有东西抽。": "Write a couple of little things first.",
+    "还没抽签，先点「抽一支签」。": "Nothing drawn yet — hit “Draw a stick.”",
+    "先给这份心愿起个名字。": "Give these wishes a name first.",
+    "签筒是空的，先写几件小事。": "The tube is empty — write a few things.",
+    "收下了：{0}": "Kept: {0}",
+    "把「{0}」从签筒里收起来了。": "Took “{0}” out of the tube.",
+    "换成一组轻松的小事了。": "Swapped in a set of gentle little things.",
+
+    /* ---------- wheel ---------- */
+    "选项多的时候，交给转盘。它停下时指着谁，就听谁的。": "When there are many options, let the wheel choose. Whoever it points at wins.",
+    "转盘上的选项": "Options on the wheel",
+    "（每个机会一样）": "(equal chance each)",
+    "+ 加一个选项": "+ Add an option",
+    "本轮不重复抽取": "No repeats this round",
+    "抽过的选项会在这一轮里先休息。": "Picked options sit out for the rest of the round.",
+    "开始转动": "Spin",
+    "把这份选项保存成清单": "Save these options as a list",
+    "转盘停下时": "When the wheel stops",
+    "转盘": "Wheel",
+    "还没转，先写几个选项。": "Not spun yet — write a few options.",
+    "再转一次": "Spin again",
+    "重新开始一轮": "Start a new round",
+    "先写几个选项": "Add a few options",
+    "这一轮已经抽过 {0} 个，抽过的不再重复。": "{0} picked this round; picked options won't repeat.",
+    "有重复的选项，同名选项出现几次就会多几次机会。": "Duplicate options add extra chances.",
+    "转盘指到了「{0}」。": "The wheel landed on “{0}”.",
+    "指针停下的那一格，就是这里写的这个选项。": "Whichever slot the pointer stopped on is the answer.",
+    "选项改完，转盘会跟着变。": "Edit the options and the wheel follows.",
+    "至少留两个选项，转盘才转得起来。": "Keep at least two options for the wheel to spin.",
+    "转盘还在转，稍等一下，或者点「跳过动画」。": "The wheel is still spinning — wait a moment or hit “Skip animation.”",
+    "至少要有两个选项才转得起来。": "At least two options are needed to spin.",
+    "这一轮的选项都抽过了，点「重新开始一轮」吧。": "Everything has been picked this round — start a new round.",
+    "这一轮的选项都抽过了，可以重新开始一轮。": "All options have been picked this round; start a new one.",
+    "现在没有正在转的转盘，先点「开始转动」。": "Nothing is spinning — hit “Spin” first.",
+    "先给这份选项起个名字。": "Name these options first.",
+    "至少要有两个选项才能保存。": "At least two options are needed to save.",
+    "选项已经够多了，先删几个再加吧。": "That's plenty of options — remove a few first.",
+    "这一轮重新开始了。": "New round started.",
+    "选项 {0}": "Option {0}",
+    "删除选项 {0}": "Delete option {0}",
+
+    /* ---------- dice ---------- */
+    "选项不超过六个时，每个机会都一样；也可以直接掷一个数字。": "With up to six options, each has equal odds — or roll a plain number.",
+    "骰子模式": "Dice mode",
+    "选项模式": "Options",
+    "数字模式": "Numbers",
+    "六个面": "Six faces",
+    "（填几个算几个，至少两个）": "(fill as many as you like, at least two)",
+    "最小值": "Min",
+    "最大值": "Max",
+    "整数，包含首尾。上下限写反了会提醒你。": "Whole numbers, inclusive. If they're reversed, you'll be told.",
+    "掷骰子": "Roll the dice",
+    "骰子朝上的面": "Facing up",
+    "还没掷，先写好选项或者数字。": "Not rolled yet — fill in options or numbers.",
+    "再掷一次": "Roll again",
+    "骰面只是展示，真正的结果以文字为准。": "The face is just a visual; the text is the real result.",
+    "至少写两个选项，骰子才有得选。": "Write at least two options.",
+    "上下限都要写整数，比如 1 和 6。": "Both limits must be integers, like 1 and 6.",
+    "最小值比最大值大了，把两个数字换一下试试。": "The minimum is larger than the maximum — try swapping them.",
+    "范围太宽了，先收窄一点吧。": "That range is too wide — narrow it down.",
+    "骰子这次是「{0}」。": "The dice says “{0}”.",
+    "每个被填写的选项机会一样，骰面只是把结果画出来。": "Every filled option has the same chance; the face just draws the result.",
+    "数字包含首尾两端，每次机会一样。": "Numbers include both ends, with equal chance.",
+    "选项不等长也没关系，机会仍然一样。": "Uneven option lengths don't matter — odds stay equal.",
+    "还没掷，先点「掷骰子」。": "Nothing rolled yet — hit “Roll the dice.”",
+    "必填选项": "Required option",
+    "可留空": "Optional",
+    "骰面 {0}": "Dice face {0}",
+
+    /* ---------- task ---------- */
+    "从手边的小事里挑一件开始。做完就收工，不做也不扣分。": "Pick one small thing within reach. Finish and you're done; skipping costs nothing.",
+    "添加一件小事": "Add a small task",
+    "事情": "Task",
+    "预计分钟": "Minutes",
+    "精力消耗": "Energy",
+    "低": "Low",
+    "中": "Medium",
+    "高": "High",
+    "添加": "Add",
+    "现在大概有多少时间": "Time you have now",
+    "15 分钟": "15 min",
+    "30 分钟": "30 min",
+    "45 分钟": "45 min",
+    "1 小时": "1 hour",
+    "1.5 小时": "1.5 hours",
+    "2 小时": "2 hours",
+    "能接受的精力上限": "Max energy",
+    "帮我挑一件": "Pick one for me",
+    "重置跳过的": "Reset skipped",
+    "待选的小事": "Pending",
+    "要不要先做这件": "Start with this?",
+    "开始做": "Start",
+    "换一件": "Another one",
+    "暂时跳过": "Skip for now",
+    "做完了": "Done",
+    "现在不想做，也可以晚一点。这里不统计完成了多少。": "Not feeling it? It can wait. No completion stats here.",
+    "{0} 分钟 · 精力{1}": "{0} min · {1} energy",
+    "把「{0}」放回待选": "Put “{0}” back in the pending list",
+    "删除「{0}」": "Delete “{0}”",
+    "待选里没有东西了，都做完了或者移走了。想再挑，可以先加一件新的。": "Nothing pending — everything's done or gone. Add a new one to keep picking.",
+    "还没有待选的小事。先加一件 5 分钟就能做完的，试试看。": "No pending tasks yet. Add something that takes five minutes.",
+    "还剩 {0} 件": "{0} left",
+    "要不要先{0}？大概{1}分钟。": "How about starting with {0}? About {1} minutes.",
+    "还没挑，先告诉我你现在有多少时间。": "Nothing picked yet — tell me how much time you have.",
+    "这件大概是{0}精力。现在不想做，也可以晚一点。": "This one is roughly {0} energy. It can wait if you're not up for it.",
+    "{0}（{1} 分钟）": "{0} ({1} min)",
+    "只会从符合时间和精力的小事里挑。": "Only tasks that fit your time and energy are considered.",
+    "先给这件小事起个名字吧。": "Give this task a name first.",
+    "分钟数要写整数，比如 5 或 20。": "Minutes should be a whole number, like 5 or 20.",
+    "分钟数在 1 到 480 之间比较合适。": "Minutes should be between 1 and 480.",
+    "加好了：{0}": "Added: {0}",
+    "现在没有刚好合适的。": "Nothing fits quite right now.",
+    "要不把时间或精力放宽一点，或者先休息一会儿，晚点再挑。": "Try widening the time or energy limit, or rest and pick later.",
+    "这件先放一边。想换的时候再点「帮我挑一件」。": "Setting this aside — hit “Pick one for me” when you want another.",
+    "「{0}」做完了。": "Finished “{0}”.",
+    "现在没有跳过的任务。": "Nothing is currently skipped.",
+    "被跳过的任务都回来了。": "Skipped tasks are all back.",
+
+    /* ---------- lists & records ---------- */
+    "保存过的转盘选项和心愿，都收在这里。打开就能接着用。": "Saved wheel options and wishes live here. Open one to pick up where you left off.",
+    "还没有保存的清单。在「随心转盘」或「心愿签筒」里点保存，就会出现在这里。": "No saved lists yet. Save from “The Wheel” or “Wish Tube” and they'll show up here.",
+    "清单只存在这台设备的浏览器里。删除后可以在提示条里撤销。": "Lists live only in this browser. Deleted lists can be undone from the toast.",
+    "只记录你确认过的决定。抽到但没点头的结果，不会跑进来。": "Only decisions you confirm are logged. Picks you didn't accept never show up here.",
+    "还没有确认过的决定。选一个结果，点「就这个」，它就会出现在这里。": "No confirmed decisions yet. Pick a result and tap “Go with this” to log it.",
+    "记录只保存在当前浏览器，清除浏览器数据后会一起消失。": "The log lives in this browser and disappears when browser data is cleared.",
+    "心愿": "Wish",
+    "签": "Luck",
+    "撤销": "Undo",
+    "取消": "Cancel",
+    "打开": "Open",
+    "重命名": "Rename",
+    "删除": "Delete",
+    "确认删除": "Confirm delete",
+    "{0} 个选项 · 保存于 {1}": "{0} options · saved {1}",
+    "新的清单名称": "New list name",
+    "清单名称不能为空。": "A list name can't be empty.",
+    "已删除清单「{0}」": "Deleted list “{0}”",
+    "已打开清单「{0}」": "Opened list “{0}”",
+    "已保存清单「{0}」": "Saved list “{0}”",
+    "已删除这条记录": "Removed this entry",
+    "上次保存的数据读不懂，已经换成新的开始了。": "The saved data couldn't be read, so we started fresh.",
+
+    /* ---------- meal library ---------- */
+    "番茄鸡蛋面": "Tomato & Egg Noodles",
+    "蛋炒饭": "Egg Fried Rice",
+    "青椒肉丝面": "Pepper & Pork Noodles",
+    "手抓饼加蛋": "Scallion Pancake with Egg",
+    "速冻饺子": "Frozen Dumplings",
+    "土豆炖牛肉": "Beef & Potato Stew",
+    "香菇青菜": "Mushroom & Greens",
+    "蒜蓉西兰花": "Garlic Broccoli",
+    "可乐鸡翅": "Cola Chicken Wings",
+    "麻婆豆腐": "Mapo Tofu",
+    "水煮肉片": "Sichuan Boiled Pork",
+    "清蒸鱼": "Steamed Fish",
+    "蒸蛋羹": "Steamed Egg Custard",
+    "凉拌黄瓜": "Cucumber Salad",
+    "西红柿炒蛋": "Tomato & Egg Stir-fry",
+    "豆角焖面": "Braised Noodles with Beans",
+    "咖喱鸡饭": "Curry Chicken Rice",
+    "紫菜蛋花汤配馒头": "Seaweed Egg Soup with Steamed Bun",
+    "蒜香排骨": "Garlic Spare Ribs",
+    "酸辣土豆丝": "Hot & Sour Potato Slivers",
+    "家常豆腐": "Home-style Tofu",
+    "番茄牛腩意面": "Tomato Beef Pasta",
+    "葱油拌面": "Scallion Oil Noodles",
+    "三鲜馄饨": "Three-ingredient Wontons",
+    "皮蛋瘦肉粥": "Century Egg & Pork Congee",
+    "南瓜小米粥": "Pumpkin Millet Porridge",
+    "自制小火锅": "DIY Mini Hot Pot",
+    "香菇滑鸡饭": "Mushroom Chicken Rice",
+    "川菜馆的水煮鱼": "Sichuan Boiled Fish",
+    "湘菜馆小炒肉": "Hunan Stir-fried Pork",
+    "粤式茶餐厅": "Cantonese Tea Restaurant",
+    "兰州牛肉面": "Lanzhou Beef Noodles",
+    "沙县小吃": "Shaxian Snacks",
+    "日式拉面": "Japanese Ramen",
+    "韩式拌饭": "Korean Bibimbap",
+    "寿司拼盘": "Sushi Platter",
+    "披萨": "Pizza",
+    "泰式冬阴功": "Thai Tom Yum",
+    "东北菜馆锅包肉": "Northeastern Sweet & Sour Pork",
+    "西北面馆油泼面": "Northwestern Oil-splashed Noodles",
+    "云南米线": "Yunnan Rice Noodles",
+    "火锅店": "Hot Pot Restaurant",
+    "烧烤摊": "BBQ Stall",
+    "麻辣香锅": "Spicy Dry Pot",
+    "港式早茶": "Hong Kong Dim Sum",
+    "江浙菜馆": "Jiangzhe Restaurant",
+    "素食餐厅": "Vegetarian Restaurant",
+    "牛排馆": "Steakhouse",
+    "新疆大盘鸡": "Xinjiang Big Plate Chicken",
+    "潮汕牛肉火锅": "Chaoshan Beef Hot Pot",
+    "小龙虾": "Crayfish",
+    "烤鱼": "Grilled Fish",
+    "黄焖鸡米饭": "Braised Chicken Rice",
+    "麻辣烫": "Malatang",
+    "汉堡套餐": "Burger Combo",
+    "炸鸡配可乐": "Fried Chicken & Cola",
+    "轻食沙拉": "Light Salad",
+    "日式便当": "Japanese Bento",
+    "螺蛳粉": "Luosifen Noodles",
+    "酸菜鱼": "Pickled Cabbage Fish",
+    "麻辣拌": "Spicy Mixed Bowl",
+    "牛肉粉": "Beef Rice Noodles",
+    "煲仔饭": "Claypot Rice",
+    "鸡公煲": "Chicken Pot",
+    "盖浇饭": "Rice with Toppings",
+    "卷饼": "Wrap",
+    "三明治配咖啡": "Sandwich & Coffee",
+    "冒菜": "Maocai",
+    "蒸菜套餐": "Steamed Meal Set",
+    "粥铺外卖": "Congee Delivery",
+    "卤味拼饭": "Braised Meat Rice",
+    "两荤一素套餐": "Two Meats & One Veg Set",
+    "番茄炒蛋盖饭": "Tomato Egg Rice",
+    "面条窗口": "Noodle Station",
+    "麻辣烫窗口": "Malatang Station",
+    "蒸饺配粥": "Steamed Dumplings & Congee",
+    "砂锅": "Clay Pot",
+    "卤肉饭": "Braised Pork Rice",
+    "炒饭窗口": "Fried Rice Station",
+    "小炒窗口": "Stir-fry Station",
+    "凉面": "Cold Noodles",
+    "素菜拼盘": "Veggie Platter",
+    "汤面": "Soup Noodles",
+    "鸡腿饭": "Chicken Leg Rice",
+    "咖喱饭": "Curry Rice",
+    "减脂餐窗口": "Low-cal Station"
+  };
+
+  var PH = {
+    "比如：楼下那家小馄饨": "e.g. the wonton place downstairs",
+    "比如：去看电影": "e.g. Go see a movie",
+    "比如：在家休息": "e.g. Rest at home",
+    "每行写一件小事": "Write one little thing per line",
+    "比如：周末的小事": "e.g. Weekend little things",
+    "比如：周末去哪玩": "e.g. Where to go this weekend",
+    "比如：整理桌面": "e.g. Tidy the desk"
+  };
+
+  function t(s) { return lang === "en" ? (I18N[s] || s) : s; }
+  function tf(s) {
+    var out = t(s);
+    for (var i = 1; i < arguments.length; i++) out = out.split("{" + (i - 1) + "}").join(arguments[i]);
+    return out;
+  }
+
+  var SKIP_TEXT = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1 };
+  var TEXT_RE = /^(\s*)([\s\S]*?)(\s*)$/;
+
+  function walkText(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentNode;
+      if (!parent || SKIP_TEXT[parent.nodeName]) continue;
+      if (!node.nodeValue) continue;
+      var parts = node.nodeValue.match(TEXT_RE);
+      if (!parts) continue;
+      var key = parts[2];
+      var zh = node.__zh !== undefined ? node.__zh : (I18N[key] !== undefined ? key : null);
+      if (zh === null) continue;
+      node.__zh = zh;
+      var next = parts[1] + (lang === "en" ? (I18N[zh] || zh) : zh) + parts[3];
+      if (node.nodeValue !== next) node.nodeValue = next;
+    }
+  }
+
+  function walkPlaceholders() {
+    $$("[placeholder]").forEach(function (el) {
+      if (el.__phZh === undefined) el.__phZh = el.getAttribute("placeholder");
+      var zh = el.__phZh;
+      var next = lang === "en" ? (PH[zh] || zh) : zh;
+      if (el.getAttribute("placeholder") !== next) el.setAttribute("placeholder", next);
+    });
+  }
+
+  function renderAll() {
+    renderMeal();
+    renderCoin();
+    updateWishMeta();
+    renderWishResult();
+    renderWheelOptions();
+    renderWheelResult();
+    drawWheel();
+    renderDiceOptions();
+    renderDice();
+    renderTasks();
+    renderTaskResult();
+    renderLists();
+    renderRecords();
+  }
+
+  function applyLang(next) {
+    lang = next;
+    var html = document.documentElement;
+    html.setAttribute("data-lang", lang);
+    html.setAttribute("lang", lang === "en" ? "en" : "zh-CN");
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+
+    if (lang === "en") {
+      document.title = "Any Answer · A personal everyday decision tool";
+      var meta = $('meta[name="description"]');
+      if (meta) meta.setAttribute("content", "A quiet, easy little everyday decision tool: what to eat, a hesitation coin, a wish tube, a free wheel, decision dice, and what to do first.");
+    } else {
+      document.title = "随便有答案 · 个人日常决策工具";
+      var metaZh = $('meta[name="description"]');
+      if (metaZh) metaZh.setAttribute("content", "一个安静、轻松的个人日常决策小工具：这顿吃什么、纠结硬币、心愿签筒、随心转盘、决定骰子、先做哪个。");
+    }
+
+    walkText(document.body);
+    walkPlaceholders();
+
+    var rail = document.querySelector(".rail");
+    if (rail) rail.setAttribute("aria-label", t("工具与清单"));
+    if (typeof wheelCanvas !== "undefined" && wheelCanvas) wheelCanvas.setAttribute("aria-label", t("转盘"));
+
+    var btn = $("#langToggle");
+    if (btn) {
+      btn.querySelector(".lang-label").textContent = lang === "en" ? "中文" : "EN";
+      btn.setAttribute("aria-label", lang === "en" ? "Switch to Chinese" : "Switch to English");
+    }
+
+    renderAll();
+
+    var resetBtn = $("#btnResetAll");
+    if (resetBtn && !resetArmed) resetBtn.textContent = t("清空本机数据");
+  }
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function randInt(n) {
+    if (n <= 0) return 0;
+    if (window.crypto && window.crypto.getRandomValues) {
+      var buf = new Uint32Array(1);
+      var limit = Math.floor(4294967296 / n) * n;
+      for (var i = 0; i < 200; i++) {
+        window.crypto.getRandomValues(buf);
+        if (buf[0] < limit) return buf[0] % n;
+      }
+    }
+    return Math.floor(Math.random() * n);
+  }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = randInt(i + 1);
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    if (lang === "en") {
+      var M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return M[d.getMonth()] + " " + d.getDate() + ", " + p(d.getHours()) + ":" + p(d.getMinutes());
+    }
+    return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  /* =========================================================
+     Meal library — offline, budget is only a rough reference
+     ========================================================= */
+  var MEAL_LIB = [
+    { n: "番茄鸡蛋面", m: ["home"], b: "low", s: false, l: true, h: false },
+    { n: "蛋炒饭", m: ["home", "canteen"], b: "low", s: false, l: true, h: false },
+    { n: "青椒肉丝面", m: ["home"], b: "low", s: false, l: false, h: true },
+    { n: "手抓饼加蛋", m: ["home"], b: "low", s: false, l: false, h: false },
+    { n: "速冻饺子", m: ["home"], b: "low", s: false, l: true, h: false },
+    { n: "土豆炖牛肉", m: ["home"], b: "mid", s: false, l: true, h: true },
+    { n: "香菇青菜", m: ["home", "canteen"], b: "low", s: false, l: true, h: false },
+    { n: "蒜蓉西兰花", m: ["home"], b: "low", s: false, l: true, h: false },
+    { n: "可乐鸡翅", m: ["home"], b: "mid", s: false, l: false, h: true },
+    { n: "麻婆豆腐", m: ["home"], b: "low", s: true, l: false, h: true },
+    { n: "水煮肉片", m: ["home"], b: "mid", s: true, l: false, h: true },
+    { n: "清蒸鱼", m: ["home", "restaurant"], b: "mid", s: false, l: true, h: false },
+    { n: "蒸蛋羹", m: ["home", "canteen"], b: "low", s: false, l: true, h: false },
+    { n: "凉拌黄瓜", m: ["home"], b: "low", s: false, l: true, h: false },
+    { n: "西红柿炒蛋", m: ["home", "canteen"], b: "low", s: false, l: true, h: false },
+    { n: "豆角焖面", m: ["home"], b: "low", s: false, l: false, h: true },
+    { n: "咖喱鸡饭", m: ["home", "canteen"], b: "mid", s: false, l: false, h: true },
+    { n: "紫菜蛋花汤配馒头", m: ["home"], b: "low", s: false, l: true, h: false },
+    { n: "蒜香排骨", m: ["home"], b: "mid", s: false, l: false, h: true },
+    { n: "酸辣土豆丝", m: ["home", "canteen"], b: "low", s: true, l: false, h: false },
+    { n: "家常豆腐", m: ["home"], b: "low", s: false, l: false, h: true },
+    { n: "番茄牛腩意面", m: ["home"], b: "mid", s: false, l: false, h: true },
+    { n: "葱油拌面", m: ["home"], b: "low", s: false, l: true, h: false },
+    { n: "三鲜馄饨", m: ["home"], b: "low", s: false, l: true, h: false },
+    { n: "皮蛋瘦肉粥", m: ["home"], b: "low", s: false, l: true, h: false },
+    { n: "南瓜小米粥", m: ["home"], b: "low", s: false, l: true, h: false },
+    { n: "自制小火锅", m: ["home"], b: "high", s: true, l: false, h: true },
+    { n: "香菇滑鸡饭", m: ["home"], b: "mid", s: false, l: false, h: true },
+
+    { n: "川菜馆的水煮鱼", m: ["restaurant"], b: "mid", s: true, l: false, h: true },
+    { n: "湘菜馆小炒肉", m: ["restaurant"], b: "mid", s: true, l: false, h: true },
+    { n: "粤式茶餐厅", m: ["restaurant"], b: "mid", s: false, l: true, h: false },
+    { n: "兰州牛肉面", m: ["restaurant", "takeout"], b: "low", s: false, l: true, h: false },
+    { n: "沙县小吃", m: ["restaurant", "takeout"], b: "low", s: false, l: true, h: false },
+    { n: "日式拉面", m: ["restaurant", "takeout"], b: "mid", s: false, l: false, h: true },
+    { n: "韩式拌饭", m: ["restaurant", "takeout"], b: "mid", s: false, l: false, h: true },
+    { n: "寿司拼盘", m: ["restaurant"], b: "high", s: false, l: true, h: false },
+    { n: "披萨", m: ["restaurant", "takeout"], b: "high", s: false, l: false, h: true },
+    { n: "泰式冬阴功", m: ["restaurant"], b: "mid", s: true, l: false, h: false },
+    { n: "东北菜馆锅包肉", m: ["restaurant"], b: "mid", s: false, l: false, h: true },
+    { n: "西北面馆油泼面", m: ["restaurant"], b: "low", s: true, l: false, h: true },
+    { n: "云南米线", m: ["restaurant", "takeout"], b: "low", s: false, l: true, h: false },
+    { n: "火锅店", m: ["restaurant"], b: "high", s: true, l: false, h: true },
+    { n: "烧烤摊", m: ["restaurant"], b: "mid", s: true, l: false, h: true },
+    { n: "麻辣香锅", m: ["restaurant", "takeout"], b: "mid", s: true, l: false, h: true },
+    { n: "港式早茶", m: ["restaurant"], b: "high", s: false, l: true, h: false },
+    { n: "江浙菜馆", m: ["restaurant"], b: "mid", s: false, l: true, h: false },
+    { n: "素食餐厅", m: ["restaurant"], b: "mid", s: false, l: true, h: false },
+    { n: "牛排馆", m: ["restaurant"], b: "high", s: false, l: false, h: true },
+    { n: "新疆大盘鸡", m: ["restaurant"], b: "mid", s: true, l: false, h: true },
+    { n: "潮汕牛肉火锅", m: ["restaurant"], b: "high", s: false, l: true, h: false },
+    { n: "小龙虾", m: ["restaurant", "takeout"], b: "high", s: true, l: false, h: true },
+    { n: "烤鱼", m: ["restaurant", "takeout"], b: "mid", s: true, l: false, h: true },
+
+    { n: "黄焖鸡米饭", m: ["takeout"], b: "low", s: false, l: false, h: true },
+    { n: "麻辣烫", m: ["takeout", "canteen"], b: "low", s: true, l: false, h: false },
+    { n: "汉堡套餐", m: ["takeout"], b: "mid", s: false, l: false, h: true },
+    { n: "炸鸡配可乐", m: ["takeout"], b: "mid", s: false, l: false, h: true },
+    { n: "轻食沙拉", m: ["takeout"], b: "mid", s: false, l: true, h: false },
+    { n: "日式便当", m: ["takeout"], b: "mid", s: false, l: true, h: false },
+    { n: "螺蛳粉", m: ["takeout"], b: "low", s: true, l: false, h: false },
+    { n: "酸菜鱼", m: ["takeout", "restaurant"], b: "mid", s: true, l: false, h: true },
+    { n: "麻辣拌", m: ["takeout"], b: "low", s: true, l: false, h: true },
+    { n: "牛肉粉", m: ["takeout"], b: "low", s: false, l: true, h: false },
+    { n: "煲仔饭", m: ["takeout"], b: "mid", s: false, l: false, h: true },
+    { n: "鸡公煲", m: ["takeout"], b: "mid", s: true, l: false, h: true },
+    { n: "盖浇饭", m: ["takeout", "canteen"], b: "low", s: false, l: false, h: true },
+    { n: "卷饼", m: ["takeout"], b: "low", s: false, l: true, h: false },
+    { n: "三明治配咖啡", m: ["takeout"], b: "mid", s: false, l: true, h: false },
+    { n: "冒菜", m: ["takeout"], b: "low", s: true, l: false, h: true },
+    { n: "蒸菜套餐", m: ["takeout"], b: "mid", s: false, l: true, h: false },
+    { n: "粥铺外卖", m: ["takeout"], b: "low", s: false, l: true, h: false },
+    { n: "卤味拼饭", m: ["takeout"], b: "mid", s: false, l: false, h: true },
+
+    { n: "两荤一素套餐", m: ["canteen"], b: "low", s: false, l: false, h: true },
+    { n: "番茄炒蛋盖饭", m: ["canteen"], b: "low", s: false, l: true, h: false },
+    { n: "面条窗口", m: ["canteen"], b: "low", s: false, l: true, h: false },
+    { n: "麻辣烫窗口", m: ["canteen"], b: "low", s: true, l: false, h: false },
+    { n: "蒸饺配粥", m: ["canteen"], b: "low", s: false, l: true, h: false },
+    { n: "砂锅", m: ["canteen"], b: "mid", s: false, l: false, h: true },
+    { n: "卤肉饭", m: ["canteen"], b: "low", s: false, l: false, h: true },
+    { n: "炒饭窗口", m: ["canteen"], b: "low", s: false, l: false, h: true },
+    { n: "小炒窗口", m: ["canteen"], b: "mid", s: false, l: false, h: true },
+    { n: "凉面", m: ["canteen"], b: "low", s: true, l: false, h: false },
+    { n: "素菜拼盘", m: ["canteen"], b: "low", s: false, l: true, h: false },
+    { n: "汤面", m: ["canteen"], b: "low", s: false, l: true, h: false },
+    { n: "鸡腿饭", m: ["canteen"], b: "mid", s: false, l: false, h: true },
+    { n: "咖喱饭", m: ["canteen"], b: "mid", s: false, l: false, h: true },
+    { n: "减脂餐窗口", m: ["canteen"], b: "mid", s: false, l: true, h: false }
+  ];
+
+  var SAMPLE_WISH_ZH = "去一家没去过的书店\n在楼下公园坐十分钟\n听一首很久没听的歌\n给自己泡一杯好茶\n把桌面收拾清爽\n看一集轻松的剧";
+  var SAMPLE_WISH_EN = "Visit a bookshop I've never been to\nSit in the park downstairs for ten minutes\nListen to a song I haven't heard in ages\nMake myself a nice cup of tea\nClear off my desk\nWatch one easy episode of a show";
+  var SAMPLE_WHEEL_ZH = ["在家休息", "出门散步", "点杯奶茶", "看场电影"];
+  var SAMPLE_WHEEL_EN = ["Rest at home", "Go for a walk", "Get a milk tea", "See a movie"];
+  var SAMPLE_TASKS_ZH = [
+    { id: "seed1", name: "整理一下桌面", minutes: 5, energy: "low", done: false },
+    { id: "seed2", name: "回复两封邮件", minutes: 15, energy: "mid", done: false },
+    { id: "seed3", name: "给自己泡杯茶", minutes: 3, energy: "low", done: false }
+  ];
+  var SAMPLE_TASKS_EN = [
+    { id: "seed1", name: "Tidy the desk", minutes: 5, energy: "low", done: false },
+    { id: "seed2", name: "Reply to two emails", minutes: 15, energy: "mid", done: false },
+    { id: "seed3", name: "Make myself a cup of tea", minutes: 3, energy: "low", done: false }
+  ];
+
+  function sampleWish() { return lang === "en" ? SAMPLE_WISH_EN : SAMPLE_WISH_ZH; }
+  function sampleWheel() { return (lang === "en" ? SAMPLE_WHEEL_EN : SAMPLE_WHEEL_ZH).slice(); }
+  function sampleTasks() { return (lang === "en" ? SAMPLE_TASKS_EN : SAMPLE_TASKS_ZH).slice(); }
+
+  function defaults() {
+    return {
+      v: 1,
+      view: "meal",
+      meal: {
+        mode: "any", budget: "any", tastes: [], custom: [],
+        batch: [], prevBatch: [], excluded: [], recent: [], restRecent: true,
+        result: "", recordId: null
+      },
+      coin: {
+        a: lang === "en" ? "Go see a movie" : "去看电影",
+        b: lang === "en" ? "Rest at home" : "在家休息",
+        face: "a", result: "", feedback: "", recordId: null
+      },
+      wish: { text: sampleWish(), current: "", recordId: null },
+      wheel: { options: sampleWheel(), noRepeat: false, spun: [], result: "", recordId: null, rotation: 0, resultIndex: -1 },
+      dice: { mode: "options", options: ["", "", "", "", "", ""], min: "1", max: "6", result: "", face: 0, recordId: null },
+      task: { tasks: sampleTasks(), avail: 60, maxEnergy: "mid", skipped: [], result: null, recordId: null },
+      lists: [],
+      records: []
+    };
+  }
+
+  function mergeObj(base, src) {
+    if (!src || typeof src !== "object" || Array.isArray(src)) return base;
+    Object.keys(base).forEach(function (k) {
+      var v = src[k];
+      if (v === undefined) return;
+      var b = base[k];
+      if (Array.isArray(b)) { if (Array.isArray(v)) base[k] = v; }
+      else if (typeof b === "number") { if (typeof v === "number" && isFinite(v)) base[k] = v; }
+      else if (typeof b === "boolean") { if (typeof v === "boolean") base[k] = v; }
+      else if (b === null) { if (v === null || typeof v === "object") base[k] = v; }
+      else if (typeof b === "string") { if (typeof v === "string") base[k] = v; }
+    });
+    return base;
+  }
+
+  function validList(l) {
+    return l && typeof l === "object" && typeof l.id === "string" &&
+      typeof l.name === "string" && (l.type === "wheel" || l.type === "wish") &&
+      Array.isArray(l.items) && l.items.every(function (x) { return typeof x === "string"; });
+  }
+  function validRecord(r) {
+    return r && typeof r === "object" && typeof r.id === "string" &&
+      typeof r.tool === "string" && typeof r.option === "string" &&
+      typeof r.toolLabel === "string" && typeof r.time === "number";
+  }
+
+  function cleanList(arr, maxItems, maxLen, dedupe) {
+    if (!Array.isArray(arr)) return [];
+    var out = [];
+    arr.forEach(function (v) {
+      if (typeof v !== "string") return;
+      v = v.trim().slice(0, maxLen);
+      if (!v) return;
+      if (dedupe && out.indexOf(v) >= 0) return;
+      out.push(v);
+    });
+    return out.slice(0, maxItems);
+  }
+
+  function validTask(x) {
+    return !!x && typeof x === "object" &&
+      typeof x.id === "string" && typeof x.name === "string" &&
+      typeof x.minutes === "number" && isFinite(x.minutes) &&
+      x.minutes >= 1 && x.minutes <= 480 &&
+      typeof x.energy === "string" && ["low", "mid", "high"].indexOf(x.energy) >= 0 &&
+      typeof x.done === "boolean";
+  }
+
+  // Even a half-corrupted localStorage entry should never crash the page.
+  function normalizeState(b) {
+    b.coin.a = (typeof b.coin.a === "string" ? b.coin.a : "").slice(0, 28);
+    b.coin.b = (typeof b.coin.b === "string" ? b.coin.b : "").slice(0, 28);
+    if (typeof b.coin.feedback !== "string") b.coin.feedback = "";
+    b.wish.text = (typeof b.wish.text === "string" ? b.wish.text : sampleWish()).slice(0, 3000);
+
+    b.meal.tastes = cleanList(b.meal.tastes, 8, 12, true);
+    b.meal.custom = cleanList(b.meal.custom, 20, 24, true);
+    b.meal.batch = cleanList(b.meal.batch, 12, 40, true);
+    b.meal.prevBatch = [];
+    b.meal.excluded = cleanList(b.meal.excluded, 200, 40, true);
+    b.meal.recent = cleanList(b.meal.recent, 8, 40, true);
+    if (b.meal.result && b.meal.batch.indexOf(b.meal.result) < 0) {
+      b.meal.result = "";
+      b.meal.recordId = null;
+    }
+
+    b.wheel.options = cleanList(b.wheel.options, 20, 28, false);
+    while (b.wheel.options.length < 2) b.wheel.options.push("");
+    b.wheel.spun = Array.isArray(b.wheel.spun)
+      ? b.wheel.spun.filter(function (i) { return typeof i === "number" && i >= 0 && i < b.wheel.options.length; })
+      : [];
+    if (b.wheel.result && b.wheel.options.indexOf(b.wheel.result) < 0) {
+      b.wheel.result = "";
+      b.wheel.recordId = null;
+      b.wheel.resultIndex = -1;
+    }
+
+    b.dice.options = cleanList(b.dice.options, 6, 20, false);
+    while (b.dice.options.length < 6) b.dice.options.push("");
+
+    b.task.tasks = (Array.isArray(b.task.tasks) ? b.task.tasks : []).filter(validTask).slice(0, 80);
+    b.task.skipped = Array.isArray(b.task.skipped)
+      ? b.task.skipped.filter(function (x) { return typeof x === "string"; })
+      : [];
+    var tr = b.task.result;
+    if (tr && (typeof tr.id !== "string" || typeof tr.name !== "string" ||
+        typeof tr.minutes !== "number" || typeof tr.energy !== "string")) {
+      b.task.result = null;
+      b.task.recordId = null;
+    } else if (tr && !b.task.tasks.some(function (x) { return x.id === tr.id && !x.done; })) {
+      b.task.result = null;
+      b.task.recordId = null;
+    }
+
+    if (b.wish.current) {
+      var lines = b.wish.text.split(/\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+      if (lines.indexOf(b.wish.current) < 0) {
+        b.wish.current = "";
+        b.wish.recordId = null;
+      }
+    }
+  }
+
+  function loadState() {
+    var base = defaults();
+    var raw;
+    try { raw = localStorage.getItem(KEY); }
+    catch (e) { storageOK = false; return base; }
+    if (!raw) return base;
+    try {
+      var s = JSON.parse(raw);
+      if (!s || typeof s !== "object") throw new Error("bad");
+      if (typeof s.view === "string" && VIEWS.indexOf(s.view) >= 0) base.view = s.view;
+      ["meal", "coin", "wish", "wheel", "dice", "task"].forEach(function (k) { base[k] = mergeObj(base[k], s[k]); });
+      if (Array.isArray(s.lists)) base.lists = s.lists.filter(validList).slice(0, 60);
+      if (Array.isArray(s.records)) base.records = s.records.filter(validRecord).slice(0, 120);
+      normalizeState(base);
+      return base;
+    } catch (e2) {
+      try { localStorage.removeItem(KEY); } catch (e3) { storageOK = false; }
+      setTimeout(function () { toast(t("上次保存的数据读不懂，已经换成新的开始了。")); }, 500);
+      return base;
+    }
+  }
+
+  var state = loadState();
+
+  function save() {
+    if (!storageOK) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); }
+      catch (e) { storageOK = false; showStorageWarn(); }
+    }, 240);
+  }
+  function saveNow() {
+    if (!storageOK) return;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { storageOK = false; showStorageWarn(); }
+  }
+  function showStorageWarn() {
+    $("#storageWarn").hidden = false;
+  }
+
+  /* =========================================================
+     Toast
+     ========================================================= */
+  var toastTimer = null;
+  function toast(msg, actionLabel, actionFn) {
+    var box = $("#toast");
+    box.innerHTML = "";
+    var span = document.createElement("span");
+    span.textContent = msg;
+    box.appendChild(span);
+    if (actionLabel) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = actionLabel;
+      b.addEventListener("click", function () {
+        box.classList.remove("show");
+        if (actionFn) actionFn();
+      });
+      box.appendChild(b);
+    }
+    box.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { box.classList.remove("show"); }, actionLabel ? 5200 : 2600);
+  }
+
+  /* =========================================================
+     Shared helpers
+     ========================================================= */
+  function setActions(sel, enabled) {
+    $$(sel + " .btn").forEach(function (b) { b.disabled = !enabled; });
+  }
+  function syncRadio(sel, value) {
+    $$(sel + " .chip").forEach(function (b) {
+      b.setAttribute("aria-checked", b.dataset.value === value ? "true" : "false");
+    });
+  }
+
+  var TOOL_LABELS = { meal: "这顿吃什么", coin: "纠结硬币", wish: "心愿签筒", wheel: "随心转盘", dice: "决定骰子", task: "先做哪个" };
+
+  function addRecord(tool, option) {
+    var rec = { id: uid(), tool: tool, toolLabel: TOOL_LABELS[tool] || tool, option: option, time: Date.now() };
+    state.records.unshift(rec);
+    if (state.records.length > 120) state.records.length = 120;
+    save();
+    renderRecords();
+    return rec.id;
+  }
+  function findRecord(id) {
+    for (var i = 0; i < state.records.length; i++) if (state.records[i].id === id) return state.records[i];
+    return null;
+  }
+  function confirmDecision(tool, option, currentId) {
+    if (currentId) {
+      var r = findRecord(currentId);
+      if (r) { r.option = option; r.time = Date.now(); save(); renderRecords(); return currentId; }
+    }
+    return addRecord(tool, option);
+  }
+
+  /* =========================================================
+     View switching
+     ========================================================= */
+  function showView(v) {
+    state.view = v;
+    save();
+    $$(".view").forEach(function (el) { el.classList.toggle("active", el.dataset.view === v); });
+    $$("#nav .nav-item").forEach(function (b) { b.setAttribute("aria-current", b.dataset.view === v ? "true" : "false"); });
+    if (v === "lists") renderLists();
+    if (v === "records") renderRecords();
+    if (v === "wheel") drawWheel();
+  }
+
+  /* =========================================================
+     1. Meal
+     ========================================================= */
+  function mealMatch(it, m) {
+    if (m.mode !== "any" && it.m.indexOf(m.mode) < 0) return false;
+    if (m.budget !== "any" && it.b !== m.budget) return false;
+    var t = m.tastes;
+    if (t.indexOf("nospicy") >= 0 && it.s) return false;
+    if (t.indexOf("spicy") >= 0 && !it.s) return false;
+    if (t.indexOf("light") >= 0 && !it.l) return false;
+    if (t.indexOf("heavy") >= 0 && !it.h) return false;
+    return true;
+  }
+
+  function mealPool() {
+    var m = state.meal;
+    var out = MEAL_LIB.filter(function (it) { return mealMatch(it, m); }).map(function (it) { return it.n; });
+    m.custom.forEach(function (n) { out.push(n); });
+    if (m.restRecent) out = out.filter(function (n) { return m.recent.indexOf(n) < 0; });
+    var uniq = [];
+    out.forEach(function (n) { if (uniq.indexOf(n) < 0) uniq.push(n); });
+    return uniq.filter(function (n) { return m.excluded.indexOf(n) < 0; });
+  }
+
+  function buildMealBatch(force) {
+    var m = state.meal;
+    var pool = mealPool();
+    var prev = m.batch.slice();
+    if (!pool.length) {
+      m.prevBatch = prev;
+      m.batch = [];
+      if (force) { m.result = ""; m.recordId = null; }
+      renderMeal();
+      return;
+    }
+    var fresh = shuffle(pool.filter(function (n) { return prev.indexOf(n) < 0; }));
+    var old = shuffle(pool.filter(function (n) { return prev.indexOf(n) >= 0; }));
+    m.prevBatch = prev;
+    m.batch = fresh.concat(old).slice(0, Math.min(8, pool.length));
+    if (force) { m.result = ""; m.recordId = null; }
+    renderMeal();
+  }
+
+  function mealEmptyReason() {
+    var m = state.meal;
+    if (m.tastes.indexOf("nospicy") >= 0 && m.tastes.indexOf("spicy") >= 0) {
+      return " " + t("「不吃辣」和「想吃辣」同时打开了，先关掉其中一个吧。");
+    }
+    var parts = [];
+    if (m.excluded.length) parts.push(tf("有 {0} 个选项被暂时排除了，点下面的「恢复排除的选项」就能回来。", m.excluded.length));
+    if (m.restRecent && m.recent.length) parts.push(t("最近选过的正在休息，可以在「更多设置」里重置。"));
+    if (m.tastes.length) parts.push(t("口味条件可能有点紧。"));
+    if (m.budget !== "any") parts.push(t("预算也可以放宽一档。"));
+    if (m.mode !== "any") parts.push(t("换成「都可以」会多很多选择。"));
+    return parts.length ? " " + parts.join(" ") : " " + t("把预算或口味放宽一点点，就有更多选择了。");
+  }
+
+  function renderMeal() {
+    var m = state.meal;
+    syncRadio("#mealModes", m.mode);
+    syncRadio("#mealBudget", m.budget);
+    $$("#mealTaste .chip").forEach(function (b) {
+      var on = m.tastes.indexOf(b.dataset.value) >= 0;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.classList.toggle("on", on);
+    });
+
+    $("#mealRestRecent").checked = m.restRecent;
+    $("#mealRecentCount").textContent = m.recent.length;
+
+    var cl = $("#mealCustomList");
+    cl.innerHTML = "";
+    if (!m.custom.length) {
+      var hint = document.createElement("span");
+      hint.className = "muted";
+      hint.textContent = t("还没有自定义选项。");
+      cl.appendChild(hint);
+    }
+    m.custom.forEach(function (name, i) {
+      var tag = document.createElement("button");
+      tag.type = "button";
+      tag.className = "chip on";
+      tag.textContent = name + " ×";
+      tag.setAttribute("aria-label", t("移除自定义选项 ") + name);
+      tag.addEventListener("click", function () {
+        state.meal.custom.splice(i, 1);
+        state.meal.excluded = state.meal.excluded.filter(function (x) { return x !== name; });
+        save(); buildMealBatch(true);
+      });
+      cl.appendChild(tag);
+    });
+
+    var box = $("#mealBatch");
+    box.innerHTML = "";
+    $("#mealBatchHint").textContent = m.excluded.length
+      ? tf("已排除 {0} 个，点一下可以恢复", m.excluded.length)
+      : t("点击可以暂时排除");
+    $("#mealExcludedCount").textContent = m.excluded.length ? tf("现在排除了 {0} 个选项。", m.excluded.length) : "";
+    if (!m.batch.length) {
+      var empty = document.createElement("div");
+      empty.className = "empty-box";
+      empty.style.gridColumn = "1 / -1";
+      var strong = document.createElement("b");
+      strong.textContent = t("按现在的条件，暂时没有合适的选项。");
+      empty.appendChild(strong);
+      empty.appendChild(document.createTextNode(mealEmptyReason()));
+      box.appendChild(empty);
+    } else {
+      m.batch.forEach(function (name) {
+        var excluded = m.excluded.indexOf(name) >= 0;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "cand";
+        b.textContent = t(name);
+        b.dataset.name = name;
+        b.setAttribute("aria-pressed", excluded ? "true" : "false");
+        b.title = excluded ? t("再点一下恢复") : t("点一下暂时排除");
+        b.addEventListener("click", function () {
+          var mm = state.meal;
+          var at = mm.excluded.indexOf(name);
+          var nowExcluded;
+          if (at >= 0) { mm.excluded.splice(at, 1); nowExcluded = false; }
+          else { mm.excluded.push(name); nowExcluded = true; }
+          if (nowExcluded && mm.result === name) { mm.result = ""; mm.recordId = null; }
+          b.setAttribute("aria-pressed", nowExcluded ? "true" : "false");
+          b.title = nowExcluded ? t("再点一下恢复") : t("点一下暂时排除");
+          $("#mealBatchHint").textContent = mm.excluded.length
+            ? tf("已排除 {0} 个，点一下可以恢复", mm.excluded.length)
+            : t("点击可以暂时排除");
+          $("#mealExcludedCount").textContent = mm.excluded.length ? tf("现在排除了 {0} 个选项。", mm.excluded.length) : "";
+          renderMealResult();
+          save();
+        });
+        box.appendChild(b);
+      });
+    }
+
+    $("#mealExcludedCount").textContent = m.excluded.length ? tf("现在排除了 {0} 个选项。", m.excluded.length) : "";
+    renderMealResult();
+  }
+
+  function renderMealResult() {
+    var m = state.meal;
+    var txt = $("#mealResultText");
+    var note = $("#mealResultNote");
+    if (m.result) {
+      txt.textContent = tf("这顿，要不要试试{0}？", t(m.result));
+      var left = m.batch.filter(function (n) { return m.excluded.indexOf(n) < 0; }).length;
+      note.textContent = tf("从面前这 {0} 个还能选的选项里挑出来的。想换的话，可以再抽一次，或者直接换一批。", left);
+    } else {
+      txt.textContent = t("还没选，先让我想一想。");
+      note.textContent = m.batch.length
+        ? t("桌面上的选项准备好了，点「帮我选一个」就好。")
+        : t("先换一批，让几个选项出现在桌面上。");
+    }
+    setActions("#mealResultActions", !!m.result);
+  }
+
+  function mealPick() {
+    var m = state.meal;
+    if (!m.batch.length) {
+      $(".view[data-view='meal'] .candidates").scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "center" });
+      toast(t("桌上还没有选项，先换一批吧。"));
+      return;
+    }
+    var eligible = m.batch.filter(function (n) { return m.excluded.indexOf(n) < 0; });
+    if (!eligible.length) {
+      $("#mealResultNote").textContent = t("现在展示的选项都被排除了，先恢复几个再选吧。");
+      return;
+    }
+    m.result = eligible[randInt(eligible.length)];
+    m.recordId = null;
+    save();
+    renderMealResult();
+  }
+
+  /* =========================================================
+     2. Coin
+     ========================================================= */
+  var coinSeq = 0;
+  var coinTarget = null;
+
+  function setCoinInstant(face) {
+    var coin = $("#coin");
+    coin.style.transition = "none";
+    coin.style.transform = face === "b" ? "rotateX(180deg)" : "rotateX(0deg)";
+    void coin.offsetWidth;
+  }
+
+  function renderCoin() {
+    var c = state.coin;
+    $("#coinFaceAText").textContent = c.a.trim() || t("这一面");
+    $("#coinFaceBText").textContent = c.b.trim() || t("另一面");
+    $("#coinResultText").textContent = c.result ? tf("硬币停在「{0}」这一面。", c.result) : t("还没抛，先写好两面。");
+    $("#coinFeedback").textContent = t(c.feedback || "");
+    setActions("#coinActions", !!c.result);
+  }
+
+  function finishCoin(face) {
+    var c = state.coin;
+    c.face = face;
+    c.result = face === "a" ? c.a.trim() : c.b.trim();
+    c.feedback = "";
+    c.recordId = null;
+    coinTarget = null;
+    save();
+    renderCoin();
+  }
+
+  function flipCoin(instant) {
+    var c = state.coin;
+    var a = c.a.trim(), b = c.b.trim();
+    if (!a || !b) { toast(t("两面的选项都写一点，才好抛。")); return; }
+    var face = randInt(2) === 0 ? "a" : "b";
+    coinTarget = face;
+    coinSeq++;
+    var seq = coinSeq;
+    var coin = $("#coin");
+    setCoinInstant(face === "b" ? "a" : "b");
+    setActions("#coinActions", false);
+    $("#coinFeedback").textContent = "";
+
+    if (instant || REDUCE) {
+      setCoinInstant(face);
+      finishCoin(face);
+      return;
+    }
+    coin.style.transition = "transform 1.05s cubic-bezier(.22,.8,.26,1)";
+    coin.style.transform = "rotateX(" + (1080 + (face === "b" ? 180 : 0)) + "deg)";
+
+    var done = false;
+    var end = function () {
+      if (done) return;
+      done = true;
+      if (seq !== coinSeq) return;
+      finishCoin(face);
+    };
+    coin.addEventListener("transitionend", end, { once: true });
+    setTimeout(end, 1180);
+  }
+
+  function syncCoinInputs() {
+    var c = state.coin;
+    if (!c.result) return;
+    var v = c.face === "a" ? c.a.trim() : c.b.trim();
+    c.feedback = "";
+    if (!v) {
+      c.result = "";
+      c.recordId = null;
+      return;
+    }
+    c.result = v;
+    if (c.recordId) {
+      var rec = findRecord(c.recordId);
+      if (rec) rec.option = v;
+      renderRecords();
+    }
+  }
+
+  function coinOther() {
+    var c = state.coin;
+    if (!c.result) return;
+    coinSeq++;
+    var face = c.face === "a" ? "b" : "a";
+    c.face = face;
+    c.result = face === "a" ? c.a.trim() : c.b.trim();
+    c.feedback = "好，那就听你的。";
+    setCoinInstant(face);
+    if (c.recordId) {
+      var rec = findRecord(c.recordId);
+      if (rec) { rec.option = c.result; rec.time = Date.now(); }
+    }
+    save();
+    renderCoin();
+    renderRecords();
+  }
+
+  /* =========================================================
+     3. Wish
+     ========================================================= */
+  var wishTimers = [];
+  var wishPending = "";
+
+  function wishLines() {
+    return $("#wishText").value.split(/\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+  }
+  function updateWishMeta() {
+    var n = wishLines().length;
+    $("#wishCount").textContent = n ? tf("{0} 件小事在签筒里。", n) : t("签筒还是空的。");
+  }
+  function renderWishResult() {
+    var w = state.wish;
+    $("#wishResultText").textContent = w.current ? tf("今天的小期待：{0}", w.current) : t("签筒空着也安静，先写几句吧。");
+    $("#wishNote").textContent = w.current
+      ? t("今天不想做也没关系，先收着。")
+      : t("抽到的签只是一件小事，不是预言，也不用当成任务。");
+    setActions("#wishActions", !!w.current);
+  }
+  function finishWish(pick) {
+    state.wish.current = pick;
+    state.wish.recordId = null;
+    wishPending = "";
+    wishTimers.forEach(clearTimeout);
+    wishTimers = [];
+    save();
+    renderWishResult();
+  }
+  function drawWish() {
+    var lines = wishLines();
+    if (!lines.length) { toast(t("先写一两件小事，签筒才有东西抽。")); return; }
+    var pick = lines[randInt(lines.length)];
+    wishPending = pick;
+    wishTimers.forEach(clearTimeout);
+    wishTimers = [];
+    var svg = $("#tubeSvg");
+    var stick = $("#stickG");
+    svg.classList.remove("give");
+    stick.classList.remove("rise");
+    void svg.offsetWidth;
+    state.wish.current = "";
+    state.wish.recordId = null;
+    renderWishResult();
+
+    if (REDUCE) { stick.classList.add("rise"); finishWish(pick); return; }
+    svg.classList.add("give");
+    wishTimers.push(setTimeout(function () { stick.classList.add("rise"); }, 380));
+    wishTimers.push(setTimeout(function () { finishWish(pick); }, 1240));
+  }
+  function skipWish() {
+    if (!wishPending) { toast(t("还没抽签，先点「抽一支签」。")); return; }
+    wishTimers.forEach(clearTimeout);
+    wishTimers = [];
+    $("#stickG").classList.add("rise");
+    finishWish(wishPending);
+  }
+
+  /* =========================================================
+     4. Wheel
+     ========================================================= */
+  var wheelCanvas = $("#wheelCanvas");
+  var wheelCtx = wheelCanvas.getContext("2d");
+  var wheelSeq = 0;
+  var WHEEL_COLORS = ["#dce7f5", "#e2eee7", "#e9e4f7", "#d6e2f2", "#dff0e8", "#efe6f7"];
+
+  function wheelOpts() {
+    return state.wheel.options.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+  }
+
+  function renderWheelOptions() {
+    var box = $("#wheelOptions");
+    box.innerHTML = "";
+    var opts = state.wheel.options;
+    while (opts.length < 2) opts.push("");
+    opts.forEach(function (val, i) {
+      var row = document.createElement("div");
+      row.className = "opt-row";
+      var idx = document.createElement("span");
+      idx.className = "opt-index";
+      idx.textContent = String(i + 1);
+      var inp = document.createElement("input");
+      inp.type = "text";
+      inp.maxLength = 28;
+      inp.value = val;
+      inp.setAttribute("aria-label", tf("选项 {0}", i + 1));
+      inp.addEventListener("input", function () {
+        state.wheel.options[i] = inp.value;
+        if (state.wheel.result) {
+          state.wheel.result = "";
+          state.wheel.recordId = null;
+          state.wheel.resultIndex = -1;
+        }
+        state.wheel.spun = [];
+        save();
+        drawWheel();
+        renderWheelResult();
+      });
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "icon-btn";
+      del.textContent = "×";
+      del.setAttribute("aria-label", tf("删除选项 {0}", i + 1));
+      del.addEventListener("click", function () {
+        if (state.wheel.options.length <= 2) { toast(t("至少留两个选项，转盘才转得起来。")); return; }
+        state.wheel.options.splice(i, 1);
+        state.wheel.result = "";
+        state.wheel.recordId = null;
+        state.wheel.resultIndex = -1;
+        state.wheel.spun = [];
+        save(); renderWheelOptions(); drawWheel(); renderWheelResult();
+      });
+      row.appendChild(idx);
+      row.appendChild(inp);
+      row.appendChild(del);
+      box.appendChild(row);
+    });
+    renderWheelMeta();
+  }
+
+  function renderWheelMeta() {
+    var opts = wheelOpts();
+    var n = opts.length;
+    var w = state.wheel;
+    var reset = $("#wheelActions").querySelector('[data-act="resetRound"]');
+    var dupNote = "";
+    for (var i = 0; i < opts.length; i++) {
+      if (opts.indexOf(opts[i]) !== i) { dupNote = " " + t("有重复的选项，同名选项出现几次就会多几次机会。"); break; }
+    }
+    if (w.noRepeat) {
+      $("#wheelRoundInfo").textContent = tf("这一轮已经抽过 {0} 个，抽过的不再重复。", w.spun.length) + dupNote;
+      reset.style.display = (n > 0 && w.spun.length >= n) ? "" : "none";
+    } else {
+      $("#wheelRoundInfo").textContent = t("抽过的选项会在这一轮里先休息。") + dupNote;
+      reset.style.display = "none";
+    }
+  }
+
+  function drawWheel() {
+    var size = 600;
+    if (wheelCanvas.width !== size) {
+      wheelCanvas.width = size;
+      wheelCanvas.height = size;
+    }
+    var ctx = wheelCtx;
+    var cx = size / 2, cy = size / 2, R = size / 2 - 10;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+
+    var opts = wheelOpts();
+    var n = opts.length;
+    var rot = (state.wheel.rotation || 0) * Math.PI / 180;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#dbe4f0";
+    ctx.stroke();
+
+    if (!n) {
+      ctx.fillStyle = "#6e7f99";
+      ctx.font = '22px "Times New Roman", "Songti SC", serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(t("先写几个选项"), cx, cy);
+      return;
+    }
+
+    var seg = Math.PI * 2 / n;
+    for (var i = 0; i < n; i++) {
+      var a0 = -Math.PI / 2 + i * seg + rot;
+      var a1 = a0 + seg;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, R - 2, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+      ctx.fill();
+      ctx.strokeStyle = "rgba(79,118,194,0.28)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    var font = n <= 6 ? 26 : n <= 10 ? 22 : n <= 14 ? 18 : 16;
+    var maxChars = n <= 4 ? 10 : n <= 6 ? 7 : n <= 8 ? 6 : n <= 10 ? 5 : n <= 14 ? 3 : 0;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (var j = 0; j < n; j++) {
+      var mid = -Math.PI / 2 + (j + 0.5) * seg + rot;
+      var tx = cx + Math.cos(mid) * (R * 0.62);
+      var ty = cy + Math.sin(mid) * (R * 0.62);
+      ctx.save();
+      ctx.translate(tx, ty);
+      if (maxChars === 0) {
+        ctx.fillStyle = "#28324a";
+        ctx.font = "18px \"Times New Roman\", \"Songti SC\", serif";
+        ctx.fillText(String(j + 1), 0, 0);
+      } else {
+        var label = opts[j];
+        if (label.length > maxChars) label = label.slice(0, maxChars) + "…";
+        ctx.fillStyle = "#28324a";
+        ctx.font = "600 " + font + "px \"Times New Roman\", \"Songti SC\", serif";
+        ctx.fillText(label, 0, 0);
+      }
+      ctx.restore();
+    }
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.16, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.strokeStyle = "#c8d5e8";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function renderWheelResult() {
+    var w = state.wheel;
+    $("#wheelResultText").textContent = w.result ? tf("转盘指到了「{0}」。", w.result) : t("还没转，先写几个选项。");
+    $("#wheelNote").textContent = w.result ? t("指针停下的那一格，就是这里写的这个选项。") : t("选项改完，转盘会跟着变。");
+    setActions("#wheelActions", !!w.result);
+    renderWheelMeta();
+  }
+
+  var wheelPending = null;
+
+  function spinWheel(instant) {
+    if (wheelPending) { toast(t("转盘还在转，稍等一下，或者点「跳过动画」。")); return; }
+    var opts = wheelOpts();
+    if (opts.length < 2) { toast(t("至少要有两个选项才转得起来。")); return; }
+    var idxs = opts.map(function (_, i) { return i; });
+    var w = state.wheel;
+    if (w.noRepeat) {
+      idxs = idxs.filter(function (i) { return w.spun.indexOf(i) < 0; });
+      if (!idxs.length) {
+        $("#wheelNote").textContent = t("这一轮的选项都抽过了，点「重新开始一轮」吧。");
+        renderWheelMeta();
+        toast(t("这一轮的选项都抽过了，可以重新开始一轮。"));
+        return;
+      }
+    }
+    var chosen = idxs[randInt(idxs.length)];
+    var segDeg = 360 / opts.length;
+    var target = 360 * 4 - (chosen + 0.5) * segDeg;
+    while (target <= w.rotation + 360) target += 360;
+    var from = w.rotation;
+    var seq = ++wheelSeq;
+
+    var apply = function () {
+      if (seq !== wheelSeq) return;
+      wheelSeq++;
+      wheelPending = null;
+      w.rotation = target % 360;
+      drawWheel();
+      w.result = opts[chosen];
+      w.resultIndex = chosen;
+      w.recordId = null;
+      if (w.noRepeat && w.spun.indexOf(chosen) < 0) w.spun.push(chosen);
+      save();
+      renderWheelResult();
+    };
+    wheelPending = apply;
+
+    if (instant || REDUCE) {
+      apply();
+      return;
+    }
+    setActions("#wheelActions", false);
+    var start = performance.now();
+    var dur = 1350;
+    (function frame(t) {
+      if (seq !== wheelSeq) return;
+      var p = Math.min(1, (t - start) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      w.rotation = from + (target - from) * e;
+      drawWheel();
+      if (p < 1) requestAnimationFrame(frame);
+      else apply();
+    })(start);
+    setTimeout(apply, dur + 140);
+  }
+
+  /* =========================================================
+     5. Dice
+     ========================================================= */
+  var diceSeq = 0;
+  var dicePending = null;
+
+  var ENERGY_RANK = { low: 0, mid: 1, high: 2 };
+  var ENERGY_LABEL = { low: "低", mid: "中", high: "高" };
+
+  function renderDie(face) {
+    var die = $("#diceFace");
+    die.innerHTML = "";
+    die.classList.remove("number-tile");
+    if (!face) {
+      die.classList.add("number-tile");
+      die.textContent = "—";
+      return;
+    }
+    var value = Number(face);
+    if (value >= 1 && value <= 6) {
+      var layouts = {
+        1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]
+      };
+      var present = layouts[value] || [];
+      for (var i = 0; i < 9; i++) {
+        var cell = document.createElement("span");
+        if (present.indexOf(i) >= 0) {
+          var pip = document.createElement("span");
+          pip.className = "pip";
+          cell.appendChild(pip);
+        }
+        die.appendChild(cell);
+      }
+    } else {
+      die.classList.add("number-tile");
+      die.textContent = String(value);
+    }
+  }
+
+  function renderDiceOptions() {
+    var box = $("#diceOptions");
+    box.innerHTML = "";
+    state.dice.options.forEach(function (val, i) {
+      var row = document.createElement("div");
+      row.className = "opt-row";
+      var idx = document.createElement("span");
+      idx.className = "opt-index";
+      idx.textContent = String(i + 1);
+      var inp = document.createElement("input");
+      inp.type = "text";
+      inp.maxLength = 20;
+      inp.value = val;
+      inp.placeholder = i < 2 ? t("必填选项") : t("可留空");
+      inp.setAttribute("aria-label", tf("骰面 {0}", i + 1));
+      inp.addEventListener("input", function () {
+        state.dice.options[i] = inp.value;
+        if (state.dice.result) {
+          state.dice.result = "";
+          state.dice.face = 0;
+          state.dice.recordId = null;
+          renderDice();
+        }
+        save();
+      });
+      row.appendChild(idx);
+      row.appendChild(inp);
+      box.appendChild(row);
+    });
+  }
+
+  function diceError(msg) {
+    var box = $("#diceError");
+    if (!msg) { box.hidden = true; box.textContent = ""; return; }
+    box.hidden = false;
+    box.textContent = msg;
+  }
+
+  function renderDice() {
+    syncRadio("#diceMode", state.dice.mode);
+    $("#diceOptionsPanel").hidden = state.dice.mode !== "options";
+    $("#diceNumbersPanel").hidden = state.dice.mode !== "number";
+    $("#diceMin").value = state.dice.min;
+    $("#diceMax").value = state.dice.max;
+    if (state.dice.result) {
+      $("#diceResultText").textContent = tf("骰子这次是「{0}」。", state.dice.result);
+      $("#diceNote").textContent = state.dice.mode === "options"
+        ? t("每个被填写的选项机会一样，骰面只是把结果画出来。")
+        : t("数字包含首尾两端，每次机会一样。");
+    } else {
+      $("#diceResultText").textContent = t("还没掷，先写好选项或者数字。");
+      $("#diceNote").textContent = t("选项不等长也没关系，机会仍然一样。");
+    }
+    renderDie(state.dice.face);
+    setActions("#diceActions", !!state.dice.result);
+  }
+
+  function rollDice(instant) {
+    var d = state.dice;
+    var value, face;
+    diceError("");
+    if (d.mode === "options") {
+      var filled = [];
+      d.options.forEach(function (s, i) {
+        s = s.trim();
+        if (s) filled.push({ text: s, face: i + 1 });
+      });
+      if (filled.length < 2) { diceError(t("至少写两个选项，骰子才有得选。")); return; }
+      var pick = filled[randInt(filled.length)];
+      value = pick.text;
+      face = pick.face;
+    } else {
+      var minS = $("#diceMin").value.trim();
+      var maxS = $("#diceMax").value.trim();
+      if (!/^-?\d+$/.test(minS) || !/^-?\d+$/.test(maxS)) {
+        diceError(t("上下限都要写整数，比如 1 和 6。"));
+        return;
+      }
+      var lo = parseInt(minS, 10), hi = parseInt(maxS, 10);
+      if (lo > hi) { diceError(t("最小值比最大值大了，把两个数字换一下试试。")); return; }
+      var span = hi - lo + 1;
+      if (span > 999999) { diceError(t("范围太宽了，先收窄一点吧。")); return; }
+      value = lo + randInt(span);
+      face = value;
+    }
+    dicePending = { value: value, face: face };
+    var seq = ++diceSeq;
+    setActions("#diceActions", false);
+    var die = $("#diceFace");
+    die.classList.remove("rolling");
+    void die.offsetWidth;
+
+    var finish = function () {
+      if (seq !== diceSeq) return;
+      dicePending = null;
+      d.result = String(value);
+      d.face = face;
+      d.recordId = null;
+      save();
+      renderDice();
+    };
+
+    if (instant || REDUCE) { finish(); return; }
+    die.classList.add("rolling");
+    setTimeout(finish, 700);
+  }
+
+  /* =========================================================
+     6. Task
+     ========================================================= */
+  function renderTasks() {
+    var tk = state.task;
+    var list = $("#taskList");
+    var doneList = $("#taskDoneList");
+    list.innerHTML = "";
+    doneList.innerHTML = "";
+
+    var pending = tk.tasks.filter(function (x) { return !x.done; });
+    tk.tasks.filter(function (x) { return x.done; }).forEach(function (x) {
+      var row = document.createElement("div");
+      row.className = "task-row done";
+      var nm = document.createElement("span");
+      nm.className = "t-name";
+      nm.textContent = x.name;
+      var meta = document.createElement("span");
+      meta.className = "t-meta";
+      meta.textContent = tf("{0} 分钟 · 精力{1}", x.minutes, t(ENERGY_LABEL[x.energy]));
+      var restore = document.createElement("button");
+      restore.type = "button";
+      restore.className = "icon-btn";
+      restore.textContent = "↺";
+      restore.setAttribute("aria-label", tf("把「{0}」放回待选", x.name));
+      restore.addEventListener("click", function () { x.done = false; save(); renderTasks(); });
+      row.appendChild(nm); row.appendChild(meta); row.appendChild(restore);
+      doneList.appendChild(row);
+    });
+
+    if (!pending.length) {
+      var empty = document.createElement("div");
+      empty.className = "empty-box";
+      empty.textContent = tk.tasks.length
+        ? t("待选里没有东西了，都做完了或者移走了。想再挑，可以先加一件新的。")
+        : t("还没有待选的小事。先加一件 5 分钟就能做完的，试试看。");
+      list.appendChild(empty);
+    } else {
+      pending.forEach(function (x) {
+        var row = document.createElement("div");
+        row.className = "task-row";
+        if (tk.skipped.indexOf(x.id) >= 0) row.style.opacity = "0.6";
+        var nm = document.createElement("span");
+        nm.className = "t-name";
+        nm.textContent = x.name;
+        var meta = document.createElement("span");
+        meta.className = "t-meta";
+        meta.textContent = tf("{0} 分钟 · 精力{1}", x.minutes, t(ENERGY_LABEL[x.energy]));
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "icon-btn";
+        del.textContent = "×";
+        del.setAttribute("aria-label", tf("删除「{0}」", x.name));
+        del.addEventListener("click", function () {
+          state.task.tasks = state.task.tasks.filter(function (y) { return y.id !== x.id; });
+          if (state.task.result && state.task.result.id === x.id) {
+            state.task.result = null;
+            state.task.recordId = null;
+          }
+          save(); renderTasks(); renderTaskResult();
+        });
+        row.appendChild(nm); row.appendChild(meta); row.appendChild(del);
+        list.appendChild(row);
+      });
+    }
+
+    $("#taskCount").textContent = pending.length ? tf("还剩 {0} 件", pending.length) : "";
+  }
+
+  function renderTaskResult() {
+    var tk = state.task;
+    if (tk.result) {
+      $("#taskResultText").textContent = tf("要不要先{0}？大概{1}分钟。", tk.result.name, tk.result.minutes);
+      $("#taskNote").textContent = tf("这件大概是{0}精力。现在不想做，也可以晚一点。", t(ENERGY_LABEL[tk.result.energy]));
+    } else {
+      $("#taskResultText").textContent = t("还没挑，先告诉我你现在有多少时间。");
+      $("#taskNote").textContent = t("只会从符合时间和精力的小事里挑。");
+    }
+    setActions("#taskActions", !!tk.result);
+  }
+
+  function addTask() {
+    var name = $("#taskName").value.trim();
+    var rawMin = $("#taskMinutes").value.trim();
+    var energy = $("#taskEnergy").value;
+    var err = $("#taskError");
+    err.hidden = true;
+    if (!name) { err.hidden = false; err.textContent = t("先给这件小事起个名字吧。"); return; }
+    if (!/^\d+$/.test(rawMin)) { err.hidden = false; err.textContent = t("分钟数要写整数，比如 5 或 20。"); return; }
+    var minutes = parseInt(rawMin, 10);
+    if (minutes < 1 || minutes > 480) { err.hidden = false; err.textContent = t("分钟数在 1 到 480 之间比较合适。"); return; }
+    state.task.tasks.push({ id: uid(), name: name, minutes: minutes, energy: energy, done: false });
+    $("#taskName").value = "";
+    $("#taskMinutes").value = "";
+    save(); renderTasks();
+    toast(tf("加好了：{0}", name));
+  }
+
+  function taskPick() {
+    var tk = state.task;
+    var avail = parseInt(tk.avail, 10);
+    var maxRank = ENERGY_RANK[tk.maxEnergy];
+    var eligible = tk.tasks.filter(function (x) {
+      if (x.done) return false;
+      if (tk.skipped.indexOf(x.id) >= 0) return false;
+      if (avail > 0 && x.minutes > avail) return false;
+      if (ENERGY_RANK[x.energy] > maxRank) return false;
+      return true;
+    });
+    if (!eligible.length) {
+      tk.result = null;
+      tk.recordId = null;
+      $("#taskResultText").textContent = t("现在没有刚好合适的。");
+      $("#taskNote").textContent = t("要不把时间或精力放宽一点，或者先休息一会儿，晚点再挑。");
+      setActions("#taskActions", false);
+      save();
+      return;
+    }
+    var pick = eligible[randInt(eligible.length)];
+    tk.result = { id: pick.id, name: pick.name, minutes: pick.minutes, energy: pick.energy };
+    tk.recordId = null;
+    save(); renderTaskResult();
+  }
+
+  /* =========================================================
+     Lists & records
+     ========================================================= */
+  var renamingListId = null;
+  var pendingDeleteId = null;
+  var lastDeletedList = null;
+
+  function renderLists() {
+    var box = $("#listsList");
+    box.innerHTML = "";
+    $("#listsEmpty").hidden = state.lists.length > 0;
+
+    state.lists.forEach(function (l) {
+      var row = document.createElement("div");
+      row.className = "list-row";
+      var left = document.createElement("div");
+      var nm = document.createElement("div");
+      nm.className = "r-name";
+      nm.textContent = l.name;
+      var type = document.createElement("span");
+      type.className = "tag-type";
+      type.textContent = l.type === "wheel" ? t("转盘") : t("心愿");
+      nm.appendChild(type);
+      var sub = document.createElement("div");
+      sub.className = "r-sub";
+      sub.textContent = tf("{0} 个选项 · 保存于 {1}", l.items.length, fmtTime(l.time));
+      left.appendChild(nm);
+      left.appendChild(sub);
+
+      if (renamingListId === l.id) {
+        var rb = document.createElement("div");
+        rb.className = "rename-box";
+        var inp = document.createElement("input");
+        inp.type = "text";
+        inp.maxLength = 20;
+        inp.value = l.name;
+        inp.setAttribute("aria-label", t("新的清单名称"));
+        var ok = document.createElement("button");
+        ok.type = "button";
+        ok.className = "btn small subtle";
+        ok.textContent = t("保存");
+        ok.addEventListener("click", function () {
+          var v = inp.value.trim();
+          if (!v) { toast(t("清单名称不能为空。")); return; }
+          l.name = v;
+          renamingListId = null;
+          save(); renderLists();
+        });
+        var cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.className = "btn small ghost";
+        cancel.textContent = t("取消");
+        cancel.addEventListener("click", function () { renamingListId = null; renderLists(); });
+        rb.appendChild(inp); rb.appendChild(ok); rb.appendChild(cancel);
+        left.appendChild(rb);
+        setTimeout(function () { inp.focus(); inp.select(); }, 0);
+      }
+
+      var acts = document.createElement("div");
+      acts.className = "row-actions";
+      var open = document.createElement("button");
+      open.type = "button";
+      open.className = "btn small subtle";
+      open.textContent = t("打开");
+      open.addEventListener("click", function () { openList(l.id); });
+      var rename = document.createElement("button");
+      rename.type = "button";
+      rename.className = "btn small ghost";
+      rename.textContent = t("重命名");
+      rename.addEventListener("click", function () { renamingListId = l.id; renderLists(); });
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn small ghost";
+      del.textContent = t("删除");
+      del.addEventListener("click", function () { pendingDeleteId = l.id; renderLists(); });
+
+      acts.appendChild(open);
+      acts.appendChild(rename);
+      if (pendingDeleteId === l.id) {
+        var sure = document.createElement("button");
+        sure.type = "button";
+        sure.className = "btn small danger";
+        sure.textContent = t("确认删除");
+        sure.addEventListener("click", function () { deleteList(l.id); });
+        var no = document.createElement("button");
+        no.type = "button";
+        no.className = "btn small ghost";
+        no.textContent = t("取消");
+        no.addEventListener("click", function () { pendingDeleteId = null; renderLists(); });
+        acts.appendChild(sure); acts.appendChild(no);
+      } else {
+        acts.appendChild(del);
+      }
+      row.appendChild(left); row.appendChild(acts);
+      box.appendChild(row);
+    });
+  }
+
+  function deleteList(id) {
+    var idx = state.lists.findIndex(function (l) { return l.id === id; });
+    if (idx < 0) return;
+    lastDeletedList = { item: state.lists[idx], index: idx };
+    state.lists.splice(idx, 1);
+    pendingDeleteId = null;
+    save(); renderLists();
+    toast(tf("已删除清单「{0}」", lastDeletedList.item.name), t("撤销"), function () {
+      if (!lastDeletedList) return;
+      state.lists.splice(Math.min(lastDeletedList.index, state.lists.length), 0, lastDeletedList.item);
+      lastDeletedList = null;
+      save(); renderLists();
+    });
+  }
+
+  function openList(id) {
+    var l = state.lists.filter(function (x) { return x.id === id; })[0];
+    if (!l) return;
+    if (l.type === "wheel") {
+      wheelSeq++;
+      wheelPending = null;
+      state.wheel.options = l.items.slice();
+      state.wheel.spun = [];
+      state.wheel.result = "";
+      state.wheel.recordId = null;
+      state.wheel.resultIndex = -1;
+      state.wheel.rotation = 0;
+      state.wheel.noRepeat = false;
+      $("#wheelNoRepeat").checked = false;
+      $("#wheelName").value = l.name;
+      renderWheelOptions(); drawWheel(); renderWheelResult();
+      showView("wheel");
+    } else {
+      wishTimers.forEach(clearTimeout);
+      wishTimers = [];
+      wishPending = "";
+      $("#wishText").value = l.items.join("\n");
+      state.wish.text = l.items.join("\n");
+      state.wish.current = "";
+      state.wish.recordId = null;
+      updateWishMeta(); renderWishResult();
+      showView("wish");
+    }
+    save();
+    toast(tf("已打开清单「{0}」", l.name));
+  }
+
+  function saveList(type, name, items) {
+    state.lists.unshift({ id: uid(), type: type, name: name, items: items.slice(), time: Date.now() });
+    if (state.lists.length > 60) state.lists.length = 60;
+    save(); renderLists();
+    toast(tf("已保存清单「{0}」", name));
+  }
+
+  function renderRecords() {
+    var box = $("#recordsList");
+    box.innerHTML = "";
+    $("#recordsEmpty").hidden = state.records.length > 0;
+    state.records.forEach(function (r) {
+      var row = document.createElement("div");
+      row.className = "record-row";
+      var left = document.createElement("div");
+      var main = document.createElement("div");
+      main.textContent = r.tool === "meal" ? t(r.option) : r.option;
+      var sub = document.createElement("div");
+      sub.className = "r-sub";
+      sub.textContent = t(r.toolLabel) + " · " + fmtTime(r.time);
+      left.appendChild(main);
+      left.appendChild(sub);
+      var acts = document.createElement("div");
+      acts.className = "row-actions";
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn small ghost";
+      del.textContent = t("删除");
+      del.addEventListener("click", function () {
+        var idx = state.records.findIndex(function (x) { return x.id === r.id; });
+        if (idx < 0) return;
+        var copy = state.records[idx];
+        state.records.splice(idx, 1);
+        save(); renderRecords();
+        toast(t("已删除这条记录"), t("撤销"), function () {
+          state.records.splice(Math.min(idx, state.records.length), 0, copy);
+          save(); renderRecords();
+        });
+      });
+      acts.appendChild(del);
+      row.appendChild(left); row.appendChild(acts);
+      box.appendChild(row);
+    });
+  }
+
+  /* =========================================================
+     Bindings
+     ========================================================= */
+  $("#nav").addEventListener("click", function (e) {
+    var b = e.target.closest(".nav-item");
+    if (!b) return;
+    showView(b.dataset.view);
+  });
+
+  // meal
+  $("#mealModes").addEventListener("click", function (e) {
+    var b = e.target.closest(".chip"); if (!b) return;
+    state.meal.mode = b.dataset.value;
+    save(); buildMealBatch(true);
+  });
+  $("#mealBudget").addEventListener("click", function (e) {
+    var b = e.target.closest(".chip"); if (!b) return;
+    state.meal.budget = b.dataset.value;
+    save(); buildMealBatch(true);
+  });
+  $("#mealTaste").addEventListener("click", function (e) {
+    var b = e.target.closest(".chip"); if (!b) return;
+    var v = b.dataset.value;
+    var at = state.meal.tastes.indexOf(v);
+    if (at >= 0) state.meal.tastes.splice(at, 1);
+    else state.meal.tastes.push(v);
+    save(); buildMealBatch(true);
+  });
+  $("#mealAddCustom").addEventListener("click", addMealCustom);
+  $("#mealCustomInput").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); addMealCustom(); }
+  });
+  function addMealCustom() {
+    var inp = $("#mealCustomInput");
+    var v = inp.value.trim();
+    if (!v) { toast(t("先写一个菜名或餐馆类型。")); return; }
+    if (state.meal.custom.indexOf(v) >= 0) { toast(t("这个已经在里面了。")); return; }
+    state.meal.custom.push(v);
+    inp.value = "";
+    save(); buildMealBatch(true);
+    toast(tf("把「{0}」也放上了桌面", v));
+  }
+  $("#mealRestRecent").addEventListener("change", function (e) {
+    state.meal.restRecent = e.target.checked;
+    save(); buildMealBatch(true);
+  });
+  $("#mealResetRecent").addEventListener("click", function () {
+    state.meal.recent = [];
+    save(); buildMealBatch(true);
+    toast(t("最近记录已经清空了。"));
+  });
+  $("#mealRefresh").addEventListener("click", function () { buildMealBatch(true); });
+  $("#mealRestore").addEventListener("click", function () {
+    if (!state.meal.excluded.length) { toast(t("现在没有排除中的选项。")); return; }
+    state.meal.excluded = [];
+    save(); buildMealBatch(true);
+    toast(t("排除的选项都回来了。"));
+  });
+  $("#mealPick").addEventListener("click", mealPick);
+  $("#mealResultActions").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var act = b.dataset.act;
+    if (act === "confirm") {
+      if (!state.meal.result) return;
+      state.meal.recordId = confirmDecision("meal", state.meal.result, state.meal.recordId);
+      var name = state.meal.result;
+      state.meal.recent = state.meal.recent.filter(function (n) { return n !== name; });
+      state.meal.recent.unshift(name);
+      if (state.meal.recent.length > 8) state.meal.recent.length = 8;
+      save(); renderMealResult();
+      toast(tf("记下了：{0}", t(name)));
+    } else if (act === "again") {
+      mealPick();
+    } else if (act === "adjust") {
+      $("#mealSettings").scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" });
+      var chip = $("#mealModes .chip");
+      if (chip) chip.focus();
+    }
+  });
+
+  // coin
+  $("#coinA").addEventListener("input", function (e) {
+    state.coin.a = e.target.value;
+    syncCoinInputs();
+    save(); renderCoin();
+  });
+  $("#coinB").addEventListener("input", function (e) {
+    state.coin.b = e.target.value;
+    syncCoinInputs();
+    save(); renderCoin();
+  });
+  $("#coinFlip").addEventListener("click", function () { flipCoin(false); });
+  $("#coinSkip").addEventListener("click", function () {
+    if (!coinTarget) { toast(t("还没抛，先点「抛硬币」。")); return; }
+    coinSeq++;
+    setCoinInstant(coinTarget);
+    finishCoin(coinTarget);
+  });
+  $("#coinActions").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var act = b.dataset.act;
+    if (act === "confirm") {
+      if (!state.coin.result) return;
+      state.coin.recordId = confirmDecision("coin", state.coin.result, state.coin.recordId);
+      save(); renderCoin();
+      toast(tf("记下了：{0}", state.coin.result));
+    } else if (act === "again") {
+      flipCoin(false);
+    } else if (act === "other") {
+      coinOther();
+    }
+  });
+
+  // wish
+  $("#wishText").addEventListener("input", function (e) {
+    state.wish.text = e.target.value;
+    var lines = wishLines();
+    if (state.wish.current && lines.indexOf(state.wish.current) < 0) {
+      state.wish.current = "";
+      state.wish.recordId = null;
+      renderWishResult();
+    }
+    save(); updateWishMeta();
+  });
+  $("#wishExamples").addEventListener("click", function () {
+    var examples = sampleWish();
+    $("#wishText").value = examples;
+    state.wish.text = examples;
+    if (state.wish.current && examples.split("\n").indexOf(state.wish.current) < 0) {
+      state.wish.current = "";
+      state.wish.recordId = null;
+      renderWishResult();
+    }
+    save(); updateWishMeta();
+    toast(t("换成一组轻松的小事了。"));
+  });
+  $("#wishDraw").addEventListener("click", drawWish);
+  $("#wishSkip").addEventListener("click", skipWish);
+  $("#wishSaveBtn").addEventListener("click", function () {
+    var name = $("#wishSaveName").value.trim();
+    if (!name) { toast(t("先给这份心愿起个名字。")); return; }
+    var items = wishLines();
+    if (!items.length) { toast(t("签筒是空的，先写几件小事。")); return; }
+    saveList("wish", name, items);
+    $("#wishSaveName").value = "";
+  });
+  $("#wishActions").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var act = b.dataset.act;
+    if (act === "confirm") {
+      if (!state.wish.current) return;
+      state.wish.recordId = confirmDecision("wish", state.wish.current, state.wish.recordId);
+      save(); renderWishResult();
+      toast(tf("收下了：{0}", state.wish.current));
+    } else if (act === "again") {
+      drawWish();
+    } else if (act === "done") {
+      var cur = state.wish.current;
+      if (!cur) return;
+      var before = $("#wishText").value;
+      $("#wishText").value = before.split(/\n/).filter(function (s) { return s.trim() !== cur; }).join("\n");
+      state.wish.text = $("#wishText").value;
+      state.wish.current = "";
+      state.wish.recordId = null;
+      save(); updateWishMeta(); renderWishResult();
+      toast(tf("把「{0}」从签筒里收起来了。", cur), t("撤销"), function () {
+        $("#wishText").value = before;
+        state.wish.text = before;
+        save(); updateWishMeta();
+      });
+    }
+  });
+
+  // wheel
+  $("#wheelAdd").addEventListener("click", function () {
+    if (state.wheel.options.length >= 20) { toast(t("选项已经够多了，先删几个再加吧。")); return; }
+    state.wheel.options.push("");
+    state.wheel.spun = [];
+    state.wheel.result = "";
+    state.wheel.recordId = null;
+    state.wheel.resultIndex = -1;
+    save(); renderWheelOptions(); drawWheel(); renderWheelResult();
+    var inputs = $("#wheelOptions").querySelectorAll("input");
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+  $("#wheelNoRepeat").addEventListener("change", function (e) {
+    state.wheel.noRepeat = e.target.checked;
+    state.wheel.spun = [];
+    save(); renderWheelMeta(); renderWheelResult();
+  });
+  $("#wheelSpin").addEventListener("click", function () { spinWheel(false); });
+  $("#wheelSkip").addEventListener("click", function () {
+    if (wheelPending) { wheelPending(); return; }
+    toast(t("现在没有正在转的转盘，先点「开始转动」。"));
+  });
+  $("#wheelSave").addEventListener("click", function () {
+    var name = $("#wheelName").value.trim();
+    if (!name) { toast(t("先给这份选项起个名字。")); return; }
+    var opts = wheelOpts();
+    if (opts.length < 2) { toast(t("至少要有两个选项才能保存。")); return; }
+    saveList("wheel", name, opts);
+    $("#wheelName").value = "";
+  });
+  $("#wheelActions").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var act = b.dataset.act;
+    if (act === "confirm") {
+      if (!state.wheel.result) return;
+      state.wheel.recordId = confirmDecision("wheel", state.wheel.result, state.wheel.recordId);
+      save(); renderWheelResult();
+      toast(tf("记下了：{0}", state.wheel.result));
+    } else if (act === "again") {
+      spinWheel(false);
+    } else if (act === "resetRound") {
+      state.wheel.spun = [];
+      save(); renderWheelMeta(); renderWheelResult();
+      toast(t("这一轮重新开始了。"));
+    }
+  });
+
+  // dice
+  $("#diceMode").addEventListener("click", function (e) {
+    var b = e.target.closest(".chip"); if (!b) return;
+    state.dice.mode = b.dataset.value;
+    state.dice.result = "";
+    state.dice.face = 0;
+    state.dice.recordId = null;
+    diceError("");
+    save(); renderDice();
+  });
+  $("#diceRoll").addEventListener("click", function () { rollDice(false); });
+  $("#diceSkip").addEventListener("click", function () {
+    if (!dicePending) { toast(t("还没掷，先点「掷骰子」。")); return; }
+    var p = dicePending;
+    dicePending = null;
+    diceSeq++;
+    state.dice.result = String(p.value);
+    state.dice.face = p.face;
+    state.dice.recordId = null;
+    save(); renderDice();
+    $("#diceFace").classList.remove("rolling");
+  });
+  $("#diceMin").addEventListener("input", function (e) {
+    state.dice.min = e.target.value;
+    if (state.dice.result && state.dice.mode === "number") { state.dice.result = ""; state.dice.face = 0; state.dice.recordId = null; renderDice(); }
+    save();
+  });
+  $("#diceMax").addEventListener("input", function (e) {
+    state.dice.max = e.target.value;
+    if (state.dice.result && state.dice.mode === "number") { state.dice.result = ""; state.dice.face = 0; state.dice.recordId = null; renderDice(); }
+    save();
+  });
+  $("#diceActions").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var act = b.dataset.act;
+    if (act === "confirm") {
+      if (!state.dice.result) return;
+      state.dice.recordId = confirmDecision("dice", state.dice.result, state.dice.recordId);
+      save(); renderDice();
+      toast(tf("记下了：{0}", state.dice.result));
+    } else if (act === "again") {
+      rollDice(false);
+    }
+  });
+
+  // task
+  $("#taskAdd").addEventListener("click", addTask);
+  $("#taskName").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addTask(); } });
+  $("#taskMinutes").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addTask(); } });
+  $("#taskAvail").addEventListener("change", function (e) {
+    state.task.avail = parseInt(e.target.value, 10);
+    save();
+  });
+  $("#taskMaxEnergy").addEventListener("change", function (e) {
+    state.task.maxEnergy = e.target.value;
+    save();
+  });
+  $("#taskPick").addEventListener("click", taskPick);
+  $("#taskResetSkip").addEventListener("click", function () {
+    if (!state.task.skipped.length) { toast(t("现在没有跳过的任务。")); return; }
+    state.task.skipped = [];
+    save(); renderTasks();
+    toast(t("被跳过的任务都回来了。"));
+  });
+  $("#taskActions").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var act = b.dataset.act;
+    var tk = state.task;
+    if (!tk.result) return;
+    if (act === "confirm") {
+      var label = tf("{0}（{1} 分钟）", tk.result.name, tk.result.minutes);
+      tk.recordId = confirmDecision("task", label, tk.recordId);
+      save(); renderTaskResult();
+      toast(tf("记下了：{0}", tk.result.name));
+    } else if (act === "again") {
+      taskPick();
+    } else if (act === "skip") {
+      if (tk.skipped.indexOf(tk.result.id) < 0) tk.skipped.push(tk.result.id);
+      tk.result = null;
+      tk.recordId = null;
+      save(); renderTasks(); renderTaskResult();
+      $("#taskNote").textContent = t("这件先放一边。想换的时候再点「帮我挑一件」。");
+    } else if (act === "done") {
+      var id = tk.result.id;
+      var name = tk.result.name;
+      tk.tasks.forEach(function (x) { if (x.id === id) x.done = true; });
+      tk.result = null;
+      tk.recordId = null;
+      save(); renderTasks(); renderTaskResult();
+      toast(tf("「{0}」做完了。", name), t("撤销"), function () {
+        state.task.tasks.forEach(function (x) { if (x.id === id) x.done = false; });
+        save(); renderTasks();
+      });
+    }
+  });
+
+  // reset all
+  var resetArmed = false;
+  var resetTimer = null;
+  $("#btnResetAll").addEventListener("click", function () {
+    var btn = $("#btnResetAll");
+    if (!resetArmed) {
+      resetArmed = true;
+      btn.textContent = t("再点一次，确认清空");
+      resetTimer = setTimeout(function () {
+        resetArmed = false;
+        btn.textContent = t("清空本机数据");
+      }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    location.reload();
+  });
+
+  window.addEventListener("pagehide", saveNow);
+
+  /* =========================================================
+     Init
+     ========================================================= */
+  function init() {
+    if (!storageOK) showStorageWarn();
+
+    $("#coinA").value = state.coin.a;
+    $("#coinB").value = state.coin.b;
+    setCoinInstant(state.coin.face);
+
+    $("#wishText").value = state.wish.text;
+    updateWishMeta();
+
+    renderWheelOptions();
+    $("#wheelNoRepeat").checked = state.wheel.noRepeat;
+
+    renderDiceOptions();
+
+    $("#taskAvail").value = String(state.task.avail);
+    $("#taskMaxEnergy").value = state.task.maxEnergy;
+
+    if (!state.meal.batch.length) {
+      buildMealBatch(true);
+    } else {
+      renderMeal();
+    }
+    renderCoin();
+    renderWishResult();
+    renderWheelResult();
+    renderDice();
+    renderTasks();
+    renderTaskResult();
+    renderLists();
+    renderRecords();
+
+    showView(state.view);
+    drawWheel();
+
+    applyLang(lang);
+  }
+
+  $("#langToggle").addEventListener("click", function () {
+    applyLang(lang === "en" ? "zh" : "en");
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>

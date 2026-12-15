@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (function () {
+      var t = localStorage.getItem("theme");
+      if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    })();
+  </script>
+  <script>
+    (function () {
+      var lang = localStorage.getItem("lang") || "en";
+      document.documentElement.setAttribute("data-lang", lang);
+      document.documentElement.setAttribute("lang", lang === "zh" ? "zh-CN" : "en");
+    })();
+  </script>
+  <title>Resume — Silvia YU</title>
+  <meta name="description" content="Silvia YU's resume — content strategist, new media operator, and visual communicator with a background in applied psychology and digital education." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%234f76c2'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>S</text></svg>" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="logo" href="index.html">
+        <span class="logo-mark">S</span>
+        Silvia YU
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 6.34-1.41 1.41"/></svg>
+      </button>
+      <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch to Chinese">
+        <span class="lang-label">中文</span>
+      </button>
+      <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="nav-menu">
+        <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+        <li><a href="resume.html" class="active" data-i18n="nav.resume">Resume</a></li>
+        <li><a href="Yangpeihua%20YU_EDS457_Reflective%20Report.html" data-i18n="nav.reflective">Reflective report</a></li>
+        <li><a href="projects.html" data-i18n="nav.projects">Projects</a></li>
+        <li><a href="contact.html" data-i18n="nav.contact">Contact Me</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container reveal">
+        <span class="eyebrow" data-i18n="resume.eyebrow">My journey so far</span>
+        <h1 data-i18n="resume.heading">Resume</h1>
+        <p data-i18n="resume.hero.p">A summary of where I've worked, what I've studied, and the tools I reach for every day.</p>
+      </div>
+    </section>
+
+    <!-- 1. Summary -->
+    <section class="section" id="summary" style="padding-top:2rem; padding-bottom:0;">
+      <div class="container">
+        <div class="section-head reveal" style="margin-bottom:1.2rem;">
+          <span class="eyebrow" data-i18n="resume.summary.eyebrow">Who I am</span>
+          <h2 data-i18n="resume.summary.heading">Summary</h2>
+        </div>
+        <div class="resume-summary reveal">
+          <p data-i18n-html="resume.summary.body">Silvia YU is a content strategist, new media operator, and visual communicator with an interdisciplinary background in applied psychology and digital education. Her work sits at the intersection of psychology, digital experiences, and technology — spanning content planning, bilingual editing, social media operations, visual design, UI/UX, user research, and project coordination across higher education, mental health, wellbeing, and digital-product contexts. She enjoys moving between research and making: understanding people, structuring information, designing experiences, and turning ideas into something tangible — whether that means building an interactive learning activity, shaping a wellbeing product, or creating communication materials that connect human needs with thoughtful digital solutions.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Experience -->
+    <section class="section" id="experience" style="padding-top:2.5rem;">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="resume.exp.eyebrow">Where I've worked</span>
+          <h2 data-i18n="resume.exp.heading">Experience</h2>
+        </div>
+        <div class="timeline">
+          <article class="timeline-item reveal">
+            <span class="when" data-i18n="resume.exp.smoothing.when">Mar 2026 – Present</span>
+            <h3 data-i18n="resume.exp.smoothing.role">Smoothing</h3>
+            <p class="org" data-i18n="resume.exp.smoothing.org">Head of Operations · Shenzhen Tietie Health Technology Co., Ltd.</p>
+            <p class="tl-intro" data-i18n="resume.exp.smoothing.intro">A psychology-informed digital wellbeing startup exploring more engaging approaches to mindfulness and emotional health.</p>
+            <strong class="tl-label" data-i18n="resume.exp.whatIDo">What I do</strong>
+            <ul>
+              <li data-i18n="resume.exp.smoothing.b1">Lead startup operations across entrepreneurship competitions, incubator applications, business planning, and pitch development.</li>
+              <li data-i18n="resume.exp.smoothing.b2">Design product experiences and visual interfaces for the Smoothing mini-program, including its identity, homepage, task system, and interactive mindfulness games.</li>
+              <li data-i18n="resume.exp.smoothing.b3">Use an AI-assisted design workflow combining prompt design, rapid prototyping, manual review, and iterative refinement.</li>
+              <li data-i18n="resume.exp.smoothing.b4">Support early-stage user testing and translate behavioural feedback into product improvements.</li>
+            </ul>
+            <strong class="tl-label" data-i18n="resume.exp.outcomes">Selected outcomes</strong>
+            <ul>
+              <li data-i18n="resume.exp.smoothing.o1">Advanced to the BNBU final of the 2026 Fuchong Cup / China International College Students' Innovation Competition.</li>
+              <li data-i18n="resume.exp.smoothing.o2">Secured admission to the BNBU Maker Centre.</li>
+              <li data-i18n="resume.exp.smoothing.o3">Early prototype testing identified embodied interaction as a key product appeal and generated actionable insights for interaction refinement.</li>
+            </ul>
+          </article>
+
+          <article class="timeline-item reveal">
+            <span class="when" data-i18n="resume.exp.bnbu.when">Sep 2025 – Jun 2026</span>
+            <h3 data-i18n="resume.exp.bnbu.role">Centre for Teaching and Learning</h3>
+            <p class="org" data-i18n="resume.exp.bnbu.org">Intern · Beijing Normal-Hong Kong Baptist University</p>
+            <p class="tl-intro" data-i18n="resume.exp.bnbu.intro">Worked across digital communication, editorial design, and faculty-development initiatives, translating academic and institutional information into clear and engaging content.</p>
+            <strong class="tl-label" data-i18n="resume.exp.whatIDid">What I did</strong>
+            <ul>
+              <li data-i18n="resume.exp.bnbu.b1">Planned and produced teaching-development posters, WeChat articles, news releases, photography, and event materials.</li>
+              <li data-i18n="resume.exp.bnbu.b2">Published 70+ updates across university communication channels.</li>
+              <li data-i18n="resume.exp.bnbu.b3">Developed reusable content structures and design templates that reduced production and revision time from approximately one day to two hours per article.</li>
+              <li data-i18n="resume.exp.bnbu.b4">Produced bilingual Chinese-English content and supported communications for faculty-development activities involving 200+ participants.</li>
+            </ul>
+            <p class="tl-focus" data-i18n-html="resume.exp.bnbu.focus"><strong>Focus</strong> · Content Design · Editorial Design · Visual Communication · Workflow Design · Bilingual Communication</p>
+          </article>
+
+          <article class="timeline-item reveal">
+            <span class="when" data-i18n="resume.exp.pgcc.when">Sep 2024 – Jun 2026</span>
+            <h3 data-i18n="resume.exp.pgcc.role">Personal Growth and Counseling Center</h3>
+            <p class="org" data-i18n="resume.exp.pgcc.org">Intern &amp; Peer Counsellor · Beijing Normal-Hong Kong Baptist University</p>
+            <p class="tl-intro" data-i18n="resume.exp.pgcc.intro">Combined psychology, peer support, mental-health communication, programme delivery, and visual storytelling within a professionally supervised university counselling environment.</p>
+            <strong class="tl-label" data-i18n="resume.exp.whatIDid">What I did</strong>
+            <ul>
+              <li data-i18n="resume.exp.pgcc.b1">Provided supervised peer-counselling support using active listening, empathy, and supportive communication.</li>
+              <li data-i18n="resume.exp.pgcc.b2">Co-led five university-wide mental-health initiatives reaching 2,000+ participant visits.</li>
+              <li data-i18n="resume.exp.pgcc.b3">Researched, wrote, and designed original mental-health articles from topic development through final publication.</li>
+              <li data-i18n="resume.exp.pgcc.b4">Conducted research, interviews, copywriting, and full-layout design for mental-health educational materials including the <em>Youth Loss Counselling Guide</em> and <em>Treasure Hunt at PGCC</em>.</li>
+            </ul>
+            <p class="tl-focus" data-i18n-html="resume.exp.pgcc.focus"><strong>Focus</strong> · Mental Health · Psychology Communication · Programme Design · Editorial Design · Peer Support</p>
+          </article>
+
+          <article class="timeline-item reveal">
+            <span class="when" data-i18n="resume.exp.ei.when">Feb 2026 – Jun 2026</span>
+            <h3 data-i18n="resume.exp.ei.role">Emotional Intelligence</h3>
+            <p class="org" data-i18n="resume.exp.ei.org">Teaching Assistant · Whole-Person Education Centre</p>
+            <p class="tl-intro" data-i18n="resume.exp.ei.intro">Designed psychology-based learning materials that combine evidence, instructional design, visual communication, and interactive technology.</p>
+            <strong class="tl-label" data-i18n="resume.exp.whatIDid">What I did</strong>
+            <ul>
+              <li data-i18n="resume.exp.ei.b1">Conducted literature research and transformed psychology and wellbeing topics into structured course content.</li>
+              <li data-i18n="resume.exp.ei.b2">Designed an interactive HTML flip-card learning experience for emotional-intelligence concepts.</li>
+              <li data-i18n="resume.exp.ei.b3">Researched and developed an evidence-based teaching deck on addiction.</li>
+              <li data-i18n="resume.exp.ei.b4">Built a content-development workflow combining research, instructional design, AI-assisted generation, manual verification, and iterative refinement.</li>
+              <li data-i18n="resume.exp.ei.b5">Independently delivered five completed learning assets.</li>
+            </ul>
+            <p class="tl-focus" data-i18n-html="resume.exp.ei.focus"><strong>Focus</strong> · Learning Experience Design · Psychology · Educational Technology · AI-assisted Creation · Research</p>
+          </article>
+
+          <article class="timeline-item reveal">
+            <span class="when" data-i18n="resume.exp.healthprog.when">Feb 2026 – Present</span>
+            <h3 data-i18n="resume.exp.healthprog.role">Student Health Promotion Leadership Programme</h3>
+            <p class="org" data-i18n="resume.exp.healthprog.org">Project Assistant · Beijing Normal-Hong Kong Baptist University</p>
+            <p class="tl-intro" data-i18n="resume.exp.healthprog.intro">Support the design and delivery of a university health-promotion programme that helps student teams transform health-related ideas into structured projects.</p>
+            <strong class="tl-label" data-i18n="resume.exp.whatIDo">What I do</strong>
+            <ul>
+              <li data-i18n="resume.exp.healthprog.b1">Support a programme serving 60+ students across eight teams and track the development of student-led project proposals.</li>
+              <li data-i18n="resume.exp.healthprog.b2">Design activity workflows, project-report templates, production processes, and programme schedules.</li>
+              <li data-i18n="resume.exp.healthprog.b3">Coordinate communication between students, technical teams, administrative staff, and external stakeholders.</li>
+              <li data-i18n="resume.exp.healthprog.b4">Gather and translate requirements for a health Q&amp;A website.</li>
+              <li data-i18n="resume.exp.healthprog.b5">Support collaboration aimed at expanding the programme to additional universities in Zhuhai.</li>
+            </ul>
+            <p class="tl-focus" data-i18n-html="resume.exp.healthprog.focus"><strong>Focus</strong> · Programme Operations · Project Management · Health Promotion · UX Requirements · Stakeholder Coordination</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Education -->
+    <section class="section section--soft" id="education">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="resume.edu.eyebrow">Where I've studied</span>
+          <h2 data-i18n="resume.edu.heading">
+            <svg class="edu-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            Education
+          </h2>
+        </div>
+        <div class="edu-entries">
+          <div class="edu-entry reveal">
+            <h3 data-i18n="resume.edu.xjtlu.h">Xi'an Jiaotong-Liverpool University (XJTLU)</h3>
+            <p class="edu-degree-line" data-i18n-html="resume.edu.xjtlu.degree">Master of Science in Digital Education <span class="edu-sep">|</span> Sep 2026 – Expected Jul 2028</p>
+            <p class="edu-note" data-i18n="resume.edu.xjtlu.note">Degree awarded by the University of Liverpool</p>
+            <ul>
+              <li data-i18n="resume.edu.xjtlu.b1">Master's Entrance Scholarship</li>
+              <li data-i18n="resume.edu.xjtlu.b2">Selected Coursework: Education in a Digital Society; Designing Digital Education Curriculum; Integrating STEAM in the 21st Century Classroom</li>
+            </ul>
+          </div>
+
+          <div class="edu-entry reveal">
+            <h3 data-i18n="resume.edu.bnbu.h">Beijing Normal-Hong Kong Baptist University (BNBU)</h3>
+            <p class="edu-degree-line" data-i18n-html="resume.edu.bnbu.degree">Bachelor of Science (Honours) in Applied Psychology <span class="edu-sep">|</span> Sep 2022 – Jun 2026</p>
+            <p class="edu-note" data-i18n="resume.edu.bnbu.note">Degree awarded by Hong Kong Baptist University</p>
+            <ul>
+              <li data-i18n="resume.edu.bnbu.b1">GPA: 3.85/4.00 <span class="edu-sep">|</span> Programme Rank: 3/108 (Top 3%)</li>
+              <li data-i18n="resume.edu.bnbu.b2">First-Class Academic Scholarship, 2022, 2023, and 2024 academic years</li>
+              <li data-i18n="resume.edu.bnbu.b3">Selected Coursework: Research Methods in Psychology; Experimental Psychology; Educational Psychology; Counselling Psychology; Industrial and Organisational Psychology; Consumer Psychology</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Skills -->
+    <section class="section" id="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="resume.skills.eyebrow">What I bring</span>
+          <h2 data-i18n="resume.skills.heading">Skills</h2>
+          <p data-i18n="resume.skills.p">The tools and practices I reach for across content, design, research, and everything in between.</p>
+        </div>
+        <div class="skills-grid">
+          <div class="skill-card skill-card--languages reveal">
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span data-i18n="resume.skills.lang">Languages</span>
+            </h3>
+            <div class="skill-card__content">
+              <ul class="skill-items">
+                <li>Chinese (native)</li>
+                <li>English (professional)</li>
+                <li>Full-text Chinese-English translation</li>
+                <li>English proofreading</li>
+                <li>Subtitle preparation</li>
+                <li>Bilingual communication materials</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="skill-card skill-card--accent reveal">
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              <span data-i18n="resume.skills.tools">Tools / Technologies</span>
+            </h3>
+            <div class="skill-card__content">
+              <div class="skill-group">
+                <h4 class="skill-sub" data-i18n="resume.skills.sub.platforms">Platforms</h4>
+                <ul class="skill-items">
+                  <li>WeChat Official Account</li>
+                  <li>WeChat Channels</li>
+                  <li>Bilibili</li>
+                </ul>
+              </div>
+              <div class="skill-group">
+                <h4 class="skill-sub" data-i18n="resume.skills.sub.design">Design &amp; Media</h4>
+                <ul class="skill-items">
+                  <li>Adobe Premiere Pro</li>
+                  <li>CapCut</li>
+                  <li>Canva</li>
+                  <li>Photography</li>
+                </ul>
+              </div>
+              <div class="skill-group">
+                <h4 class="skill-sub" data-i18n="resume.skills.sub.web">Web &amp; Interactive</h4>
+                <ul class="skill-items">
+                  <li>H5</li>
+                  <li>Interactive HTML tools</li>
+                  <li>UI/UX</li>
+                </ul>
+              </div>
+              <div class="skill-group">
+                <h4 class="skill-sub" data-i18n="resume.skills.sub.ai">AI Tools</h4>
+                <ul class="skill-items">
+                  <li>Codex</li>
+                  <li>Prompt design</li>
+                  <li>AI-assisted UI and course-content generation</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="skill-card skill-card--sage reveal">
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span data-i18n="resume.skills.soft">Soft Skills</span>
+            </h3>
+            <div class="skill-card__content">
+              <div class="skill-group">
+                <h4 class="skill-sub" data-i18n="resume.skills.sub.content">Content &amp; Strategy</h4>
+                <ul class="skill-items">
+                  <li>Content strategy</li>
+                  <li>Copywriting</li>
+                  <li>Editorial layout</li>
+                  <li>Content review</li>
+                  <li>Short-form video production</li>
+                  <li>Podcast production</li>
+                </ul>
+              </div>
+              <div class="skill-group">
+                <h4 class="skill-sub" data-i18n="resume.skills.sub.visual">Visual Design</h4>
+                <ul class="skill-items">
+                  <li>Poster and banner design</li>
+                  <li>Presentation design</li>
+                </ul>
+              </div>
+              <div class="skill-group">
+                <h4 class="skill-sub" data-i18n="resume.skills.sub.quality">Quality &amp; Process</h4>
+                <ul class="skill-items">
+                  <li>Manual verification</li>
+                  <li>Iterative refinement</li>
+                  <li>Quality control</li>
+                </ul>
+              </div>
+              <div class="skill-group">
+                <h4 class="skill-sub" data-i18n="resume.skills.sub.project">Project &amp; Leadership</h4>
+                <ul class="skill-items">
+                  <li>Project management</li>
+                  <li>Workflow and template design</li>
+                  <li>Team leadership</li>
+                  <li>Cross-functional coordination</li>
+                  <li>Competition and incubator applications</li>
+                  <li>Requirements gathering</li>
+                  <li>Event delivery</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="download-row reveal">
+          <a class="btn btn-primary" href="resume.pdf" download="Silvia-YU-Resume.pdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="resume.download">Download as PDF</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container fun-fact">
+      <span class="label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span data-i18n="footer.funFact">Fun fact about me</span>
+      </span>
+      <p>I can turn a five-minute break into a two-hour rabbit hole, remember oddly specific details, and never say no to trying something delightfully random.</p>
+    </div>
+    <div class="container footer-bottom">
+      <p data-i18n="footer.copy">© 2026 Silvia YU · Made with warmth and lots of coffee.</p>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="footer.linkHome">Home</a>
+        <a href="resume.html" data-i18n="footer.linkResume">Resume</a>
+        <a href="projects.html" data-i18n="footer.linkProjects">Projects</a>
+        <a href="contact.html" data-i18n="footer.linkContact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

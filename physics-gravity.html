@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mechanics Phenomena Visualized — Silvia YU</title>
+<meta name="description" content="An interactive N-body gravity sandbox — launch planets, watch them collide and merge, build galaxies and binary star systems." />
+<style>
+  :root {
+    --cyan: #4be1ff;
+    --cyan-dim: rgba(75, 225, 255, 0.35);
+    --panel: rgba(10, 18, 32, 0.82);
+    --line: rgba(75, 225, 255, 0.25);
+    --text: #cfe9ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: radial-gradient(ellipse at 50% 40%, #0b1226 0%, #05070f 60%, #020308 100%);
+    font-family: "Times New Roman", Times, serif;
+    color: var(--text);
+  }
+
+  /* faint starfield grid behind canvas */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 12% 22%, #9fc8ff 100%, transparent),
+      radial-gradient(1px 1px at 68% 12%, #ffffff 100%, transparent),
+      radial-gradient(1.5px 1.5px at 84% 66%, #9fc8ff 100%, transparent),
+      radial-gradient(1px 1px at 30% 78%, #ffffff 100%, transparent),
+      radial-gradient(1px 1px at 45% 45%, #7fb7ff 100%, transparent),
+      radial-gradient(1.5px 1.5px at 90% 30%, #ffffff 100%, transparent),
+      radial-gradient(1px 1px at 8% 60%, #9fc8ff 100%, transparent),
+      radial-gradient(1px 1px at 55% 88%, #ffffff 100%, transparent);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* ---------- Title bar ---------- */
+  header {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 52px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, rgba(8,14,28,0.95), rgba(8,14,28,0.6));
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(6px);
+    z-index: 10;
+  }
+  header h1 {
+    font-family: "Times New Roman", Times, serif;
+    font-size: clamp(0.95rem, 2.4vw, 1.3rem);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    text-shadow: 0 0 14px var(--cyan-dim);
+  }
+  header .back {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text); text-decoration: none; font-size: 0.9rem; opacity: 0.75;
+  }
+  header .back:hover { opacity: 1; color: var(--cyan); }
+
+  /* ---------- Canvas ---------- */
+  #space {
+    position: fixed; inset: 0;
+    display: block;
+    cursor: crosshair;
+  }
+
+  /* ---------- Control panel (top-left) ---------- */
+  #panel {
+    position: fixed; top: 66px; left: 14px;
+    width: 228px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 24px rgba(75,225,255,0.08);
+    z-index: 10;
+    font-size: 0.86rem;
+  }
+  #panel h2 {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 10px;
+  }
+  .ctl { margin-bottom: 10px; }
+  .ctl label { display: flex; justify-content: space-between; margin-bottom: 3px; }
+  .ctl output { color: var(--cyan); font-weight: 600; }
+  input[type="range"] {
+    width: 100%; height: 4px; appearance: none;
+    background: linear-gradient(90deg, var(--cyan), rgba(75,225,255,0.15));
+    border-radius: 2px; outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none; width: 14px; height: 14px; border-radius: 50%;
+    background: var(--cyan); box-shadow: 0 0 8px var(--cyan-dim); cursor: pointer;
+  }
+  .toggles { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
+  .tog { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .tog input { accent-color: var(--cyan); width: 15px; height: 15px; cursor: pointer; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .btns button {
+    font-family: "Times New Roman", Times, serif; font-size: 0.68rem; letter-spacing: 0.08em;
+    padding: 7px 4px; color: var(--cyan);
+    background: rgba(75,225,255,0.08);
+    border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
+    transition: background 0.15s, box-shadow 0.15s;
+  }
+  .btns button:hover { background: rgba(75,225,255,0.18); box-shadow: 0 0 10px var(--cyan-dim); }
+  .btns button.active { background: rgba(255,120,120,0.15); color: #ff9c9c; border-color: rgba(255,120,120,0.4); }
+
+  /* ---------- Ball counter (top-right) ---------- */
+  #count {
+    position: fixed; top: 66px; right: 14px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 16px; backdrop-filter: blur(8px); z-index: 10;
+    font-family: "Times New Roman", Times, serif; font-size: 0.8rem; letter-spacing: 0.1em;
+    color: var(--cyan);
+  }
+  #count b { font-size: 1.05rem; }
+
+  /* ---------- Hint (bottom center) ---------- */
+  #hint {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+    padding: 8px 22px; backdrop-filter: blur(8px); z-index: 10;
+    font-size: 0.9rem; letter-spacing: 0.04em; white-space: nowrap;
+    max-width: 94vw; overflow: hidden; text-overflow: ellipsis;
+  }
+  #hint b { color: var(--cyan); }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="projects.html">← Projects</a>
+  <h1>Mechanics Phenomena Visualized</h1>
+</header>
+
+<canvas id="space"></canvas>
+
+<div id="panel">
+  <h2>Control Panel</h2>
+  <div class="ctl">
+    <label>Gravity strength <output id="oG">1.00</output></label>
+    <input type="range" id="sG" min="0" max="3" step="0.05" value="1">
+  </div>
+  <div class="ctl">
+    <label>Universe expansion <output id="oE">0.00</output></label>
+    <input type="range" id="sE" min="0" max="1" step="0.01" value="0">
+  </div>
+  <div class="ctl">
+    <label>New ball mass <output id="oM">12</output></label>
+    <input type="range" id="sM" min="1" max="200" step="1" value="12">
+  </div>
+  <div class="toggles">
+    <label class="tog"><input type="checkbox" id="tTrail" checked> Show motion trails</label>
+    <label class="tog"><input type="checkbox" id="tMerge" checked> Merge on collision</label>
+  </div>
+  <div class="btns">
+    <button id="bPause">Pause</button>
+    <button id="bClear">Clear</button>
+    <button id="bGalaxy">Galaxy</button>
+    <button id="bBinary">Binary</button>
+  </div>
+</div>
+
+<div id="count">BODIES&nbsp;&nbsp;<b id="nBodies">0</b></div>
+
+<div id="hint"><b>Drag</b> to launch a body — <b>Click</b> to place at rest — <b>sliders</b> tune G &amp; expansion</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var canvas = document.getElementById("space");
+  var ctx = canvas.getContext("2d");
+  var W, H, CX, CY;
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    CX = W / 2; CY = H / 2;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  // ---------- Controls ----------
+  var G        = 1.0;   // gravity strength (scaled)
+  var EXPAND   = 0.0;   // universe expansion speed
+  var NEW_MASS = 12;    // mass of next launched ball
+  var TRAILS   = true;
+  var MERGE    = true;
+  var PAUSED   = false;
+
+  var G_SCALE = 60; // converts slider G into simulation units
+
+  function bindSlider(id, out, fn) {
+    var el = document.getElementById(id);
+    var o  = document.getElementById(out);
+    el.addEventListener("input", function () {
+      o.textContent = (+el.value).toFixed(el.step.indexOf(".") >= 0 ? 2 : 0);
+      fn(+el.value);
+    });
+  }
+  bindSlider("sG", "oG", function (v) { G = v; });
+  bindSlider("sE", "oE", function (v) { EXPAND = v; });
+  bindSlider("sM", "oM", function (v) { NEW_MASS = v; });
+
+  document.getElementById("tTrail").addEventListener("change", function (e) {
+    TRAILS = e.target.checked;
+    ctx.fillStyle = "#02030a"; ctx.fillRect(0, 0, W, H);
+  });
+  document.getElementById("tMerge").addEventListener("change", function (e) { MERGE = e.target.checked; });
+
+  var bPause = document.getElementById("bPause");
+  bPause.addEventListener("click", function () {
+    PAUSED = !PAUSED;
+    bPause.textContent = PAUSED ? "Resume" : "Pause";
+    bPause.classList.toggle("active", PAUSED);
+  });
+  document.getElementById("bClear").addEventListener("click", function () {
+    bodies = [];
+    countEl.textContent = "0";
+  });
+  document.getElementById("bGalaxy").addEventListener("click", function () {
+    spawnGalaxy();
+    countEl.textContent = bodies.length;
+  });
+  document.getElementById("bBinary").addEventListener("click", function () {
+    spawnBinary();
+    countEl.textContent = bodies.length;
+  });
+
+  // ---------- Bodies ----------
+  var bodies = [];
+
+  function radiusOf(m) { return 2.4 * Math.cbrt(m); }
+
+  function colorOf(m) {
+    // light → bluish-white (hue 215), heavy → red (hue 8)
+    var t = Math.min(Math.log10(m + 1) / Math.log10(3200), 1);
+    var hue = 215 - t * 207;                 // 215 → 8
+    var sat = 55 + t * 40;                   // richer red when heavy
+    var lit = 78 - t * 22;                   // heavy glows deeper
+    return "hsl(" + hue + "," + sat + "%," + lit + "%)";
+  }
+
+  // heavy = attracts other bodies (stars, user-launched planets);
+  // light "dust" is a test particle — it only feels heavy bodies.
+  // (dust-dust gravity is physically negligible at these mass ratios,
+  //  and dropping it keeps ring systems stable for hours)
+  function addBody(x, y, vx, vy, m, heavy) {
+    bodies.push({ x: x, y: y, vx: vx, vy: vy, m: m, r: radiusOf(m), c: colorOf(m), heavy: !!heavy });
+  }
+
+  // ---------- Scenes ----------
+  // Ring lanes with EXACT circular speeds: every body in a lane shares the
+  // same angular velocity, so neighbors never lap each other and the system
+  // stays dynamically stable indefinitely.
+  function spawnGalaxy() {
+    bodies = [];
+    var M = 2600;                              // central star mass
+    addBody(CX, CY, 0, 0, M, true);
+    var maxR = Math.min(W, H) * 0.46;
+    var fracs = [0.30, 0.45, 0.60, 0.75, 0.90];
+    for (var li = 0; li < fracs.length; li++) {
+      var r = maxR * fracs[li];
+      var v = Math.sqrt(G * G_SCALE * M / r);      // exact circular speed
+      var count = Math.max(5, Math.floor(2 * Math.PI * r / 52));
+      var offset = Math.random() * Math.PI * 2;
+      for (var k = 0; k < count; k++) {
+        var a = offset + k * 2 * Math.PI / count + (Math.random() - 0.5) * 0.1;
+        var m = 0.3 + Math.random() * 2.2;
+        addBody(CX + Math.cos(a) * r, CY + Math.sin(a) * r,
+                -Math.sin(a) * v, Math.cos(a) * v, m, false);
+      }
+    }
+  }
+
+  function spawnBinary() {
+    bodies = [];
+    var M1 = 1500, M2 = 1500;
+    var sep = Math.min(W, H) * 0.18;
+    // exact circular two-body speed about the barycenter
+    var v = Math.sqrt(G * G_SCALE * M2 * M2 / (sep * (M1 + M2)));
+    addBody(CX - sep / 2, CY, 0, -v, M1, true);
+    addBody(CX + sep / 2, CY, 0,  v, M2, true);
+    // asteroid rings orbiting the pair — far enough that the rotating
+    // quadrupole only gently perturbs them
+    var mults = [2.0, 2.7];
+    for (var li = 0; li < mults.length; li++) {
+      var r = sep * mults[li];
+      if (r > Math.min(W, H) * 0.47) continue;
+      var vo = Math.sqrt(G * G_SCALE * (M1 + M2) / r);   // exact circular
+      var count = Math.max(6, Math.floor(2 * Math.PI * r / 80));
+      var offset = Math.random() * Math.PI * 2;
+      for (var k = 0; k < count; k++) {
+        var a = offset + k * 2 * Math.PI / count + (Math.random() - 0.5) * 0.1;
+        var m = 0.3 + Math.random() * 1.5;
+        addBody(CX + Math.cos(a) * r, CY + Math.sin(a) * r,
+                -Math.sin(a) * vo, Math.cos(a) * vo, m, false);
+      }
+    }
+  }
+
+  // ---------- Physics ----------
+  var SOFT = 36;   // softening length² so close passes don't explode
+  var SUB  = 6;    // physics substeps per frame (orbit accuracy)
+
+  function step(dt) {
+    var i, j, a, b, dx, dy, d2, d, f;
+    var h = dt / SUB;
+
+    // collect attractors (stars + launched planets)
+    var heavies = [];
+    for (i = 0; i < bodies.length; i++) {
+      if (bodies[i].heavy) heavies.push(bodies[i]);
+    }
+
+    for (var s = 0; s < SUB; s++) {
+      // every body feels every heavy body
+      for (i = 0; i < bodies.length; i++) {
+        a = bodies[i];
+        for (j = 0; j < heavies.length; j++) {
+          b = heavies[j];
+          if (a === b) continue;
+          dx = b.x - a.x; dy = b.y - a.y;
+          d2 = dx * dx + dy * dy + SOFT;
+          d  = Math.sqrt(d2);
+          f  = G * G_SCALE * b.m / (d2 * d) * h;
+          a.vx += dx * f; a.vy += dy * f;
+        }
+      }
+      // universe expansion: Hubble drift away from canvas center
+      if (EXPAND > 0) {
+        var H0 = EXPAND * 0.06 * h;
+        for (i = 0; i < bodies.length; i++) {
+          a = bodies[i];
+          a.vx += (a.x - CX) * H0;
+          a.vy += (a.y - CY) * H0;
+        }
+      }
+      // integrate
+      for (i = 0; i < bodies.length; i++) {
+        a = bodies[i];
+        a.x += a.vx * h;
+        a.y += a.vy * h;
+      }
+    }
+
+    // collisions → merge (momentum + mass conserved)
+    if (MERGE) {
+      for (i = bodies.length - 1; i >= 0; i--) {
+        a = bodies[i];
+        for (j = i - 1; j >= 0; j--) {
+          b = bodies[j];
+          dx = b.x - a.x; dy = b.y - a.y;
+          var rr = a.r + b.r;
+          if (dx * dx + dy * dy < rr * rr * 0.64) {
+            var M = a.m + b.m;
+            b.x  = (a.x * a.m + b.x * b.m) / M;
+            b.y  = (a.y * a.m + b.y * b.m) / M;
+            b.vx = (a.vx * a.m + b.vx * b.m) / M;
+            b.vy = (a.vy * a.m + b.vy * b.m) / M;
+            b.m  = M;
+            b.r  = radiusOf(M);
+            b.c  = colorOf(M);
+            b.heavy = b.heavy || a.heavy;
+            bodies.splice(i, 1);
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  // ---------- Render ----------
+  function draw() {
+    if (TRAILS) {
+      ctx.fillStyle = "rgba(2,3,10,0.22)";   // translucent → fading trails
+    } else {
+      ctx.fillStyle = "#02030a";
+    }
+    ctx.fillRect(0, 0, W, H);
+
+    for (var i = 0; i < bodies.length; i++) {
+      var b = bodies[i];
+      ctx.save();
+      ctx.shadowBlur = Math.min(8 + b.r * 1.6, 42);
+      ctx.shadowColor = b.c;
+      ctx.fillStyle = b.c;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+      // hot core highlight
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      ctx.beginPath();
+      ctx.arc(b.x - b.r * 0.25, b.y - b.r * 0.25, Math.max(b.r * 0.28, 0.8), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // slingshot aim line
+    if (dragging) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(75,225,255,0.8)";
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(dragX0, dragY0);
+      ctx.lineTo(mouseX, mouseY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // preview ball
+      var pr = radiusOf(NEW_MASS);
+      ctx.shadowBlur = 14; ctx.shadowColor = colorOf(NEW_MASS);
+      ctx.fillStyle = colorOf(NEW_MASS);
+      ctx.beginPath();
+      ctx.arc(dragX0, dragY0, pr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // ---------- Mouse: drag = slingshot, click = place at rest ----------
+  var dragging = false, dragX0 = 0, dragY0 = 0, mouseX = 0, mouseY = 0;
+  var DRAG_THRESHOLD = 6, moved = false;
+  var LAUNCH_POWER = 0.55;
+
+  canvas.addEventListener("mousedown", function (e) {
+    dragging = true; moved = false;
+    dragX0 = mouseX = e.clientX;
+    dragY0 = mouseY = e.clientY;
+  });
+  window.addEventListener("mousemove", function (e) {
+    mouseX = e.clientX; mouseY = e.clientY;
+    if (dragging && Math.hypot(mouseX - dragX0, mouseY - dragY0) > DRAG_THRESHOLD) moved = true;
+  });
+  window.addEventListener("mouseup", function (e) {
+    if (!dragging) return;
+    dragging = false;
+    if (moved) {
+      // pull-back slingshot: launch opposite to the drag, farther = faster
+      addBody(dragX0, dragY0, (dragX0 - e.clientX) * LAUNCH_POWER / 10, (dragY0 - e.clientY) * LAUNCH_POWER / 10, NEW_MASS, true);
+    } else {
+      addBody(e.clientX, e.clientY, 0, 0, NEW_MASS, true);
+    }
+  });
+
+  // touch support
+  canvas.addEventListener("touchstart", function (e) {
+    var t = e.touches[0];
+    dragging = true; moved = false;
+    dragX0 = mouseX = t.clientX; dragY0 = mouseY = t.clientY;
+    e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener("touchmove", function (e) {
+    var t = e.touches[0];
+    mouseX = t.clientX; mouseY = t.clientY;
+    if (dragging && Math.hypot(mouseX - dragX0, mouseY - dragY0) > DRAG_THRESHOLD) moved = true;
+    e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener("touchend", function (e) {
+    if (!dragging) return;
+    dragging = false;
+    if (moved) {
+      addBody(dragX0, dragY0, (dragX0 - mouseX) * LAUNCH_POWER / 10, (dragY0 - mouseY) * LAUNCH_POWER / 10, NEW_MASS, true);
+    } else {
+      addBody(mouseX, mouseY, 0, 0, NEW_MASS, true);
+    }
+  });
+
+  // ---------- Main loop ----------
+  var countEl = document.getElementById("nBodies");
+  var last = performance.now();
+  function loop(now) {
+    var dt = Math.min((now - last) / 1000, 0.05) * 60; // normalize to ~60fps units
+    last = now;
+    if (!PAUSED) step(Math.min(dt, 2.5));
+    draw();
+    countEl.textContent = bodies.length;
+    requestAnimationFrame(loop);
+  }
+
+  // Auto-start with the Galaxy scene
+  spawnGalaxy();
+  countEl.textContent = bodies.length; // immediate signal even if rAF is throttled
+  requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Let's Learn English — Silvia YU</title>
+<meta name="description" content="A fun picture quiz for little learners aged 3–6. Match the picture to the right English word!" />
+<style>
+  /* ============================================================
+     English Word Quiz — cute & child-friendly (ages 3–6)
+     ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg1: #fff6e0;
+    --bg2: #ffe0ec;
+    --bg3: #e0f0ff;
+    --bg4: #e6ffe6;
+    --ink: #2d3b55;
+    --ink-soft: #5a6b8a;
+    --btn-shadow: 0 6px 0 rgba(0,0,0,0.12);
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 15% 20%, #fff4c2 0, transparent 45%),
+      radial-gradient(circle at 85% 15%, #ffd4e5 0, transparent 45%),
+      radial-gradient(circle at 80% 85%, #c9e4ff 0, transparent 45%),
+      radial-gradient(circle at 20% 90%, #c9ffd8 0, transparent 45%),
+      #fffaf0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+    overflow-x: hidden;
+  }
+
+  /* Little floating bubbles for ambience */
+  .bubble {
+    position: fixed;
+    border-radius: 50%;
+    opacity: 0.55;
+    pointer-events: none;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    from { transform: translateY(0) rotate(0); }
+    to   { transform: translateY(-120vh) rotate(360deg); }
+  }
+
+  /* ---------- Screen state machine ---------- */
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: min(100%, 560px);
+    padding: 2rem 1.5rem;
+    animation: popIn 0.45s cubic-bezier(.2,1.5,.5,1);
+  }
+  .screen.active { display: flex; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.92) translateY(12px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* ---------- Home screen ---------- */
+  .home h1 {
+    font-size: clamp(2.6rem, 9vw, 4.4rem);
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.1;
+    background: linear-gradient(90deg, #ff7a7a, #ffb347, #77c87a, #4a9eff, #b07aff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    margin-bottom: 0.4rem;
+  }
+  .home .sub {
+    font-size: clamp(1.05rem, 3.5vw, 1.35rem);
+    color: var(--ink-soft);
+    margin-bottom: 2.5rem;
+  }
+  .home .mascot {
+    font-size: 5rem;
+    margin-bottom: 1rem;
+    animation: bounce 1.6s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-14px); }
+  }
+
+  /* ---------- Chunky buttons ---------- */
+  .big-btn {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: clamp(1.3rem, 4vw, 1.7rem);
+    padding: 1rem 2.5rem;
+    border: none;
+    border-radius: 999px;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: var(--btn-shadow);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  }
+  .big-btn:hover { filter: brightness(1.05); }
+  .big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.12); }
+  .big-btn.pink {   background: linear-gradient(180deg, #ff9ec2, #ff6fa0); }
+  .big-btn.purple { background: linear-gradient(180deg, #c89cff, #9b6bff); }
+  .big-btn.green {  background: linear-gradient(180deg, #9ce69f, #5cc863); }
+
+  /* ---------- Question screen ---------- */
+  .question .pic {
+    width: min(70vw, 260px);
+    height: min(70vw, 260px);
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(5rem, 18vw, 8rem);
+    overflow: hidden;
+    margin-bottom: 1.8rem;
+    border: 4px solid #fff;
+  }
+  .question .pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .question .emoji-fallback { display: none; }
+  .question img[hidden] + .emoji-fallback { display: block; }
+
+  .q-label {
+    font-size: clamp(1.3rem, 4.2vw, 1.7rem);
+    color: var(--ink);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+  }
+  .q-label .q-num {
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.9rem;
+    width: 100%;
+  }
+  @media (min-width: 480px) {
+    .options { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .opt {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: clamp(1.05rem, 3.4vw, 1.35rem);
+    padding: 1rem 0.6rem;
+    border: 3px solid transparent;
+    border-radius: 20px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.12);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    position: relative;
+  }
+  .opt:hover:not(.wrong):not(.right) { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(0,0,0,0.12); }
+  .opt:active:not(.wrong):not(.right) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.12); }
+
+  .opt.wrong {
+    background: #ffe0e0;
+    border-color: #ff6b6b;
+    color: #d63030;
+    box-shadow: 0 4px 0 rgba(214,48,48,0.2);
+  }
+  .opt.right {
+    background: #d8ffd8;
+    border-color: #4ad95b;
+    color: #1d8a2d;
+    box-shadow: 0 4px 0 rgba(29,138,45,0.2);
+  }
+
+  /* Cross & check markers */
+  .opt .mark {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.6rem;
+    font-weight: 900;
+    line-height: 1;
+    animation: markPop 0.3s cubic-bezier(.2,1.5,.5,1);
+  }
+  .opt .mark.cross { color: #e43b3b; }
+  .opt .mark.check { color: #1fa330; }
+  @keyframes markPop {
+    0% { transform: translateY(-50%) scale(0); }
+    70% { transform: translateY(-50%) scale(1.4); }
+    100% { transform: translateY(-50%) scale(1); }
+  }
+
+  /* ---------- Victory ---------- */
+  .victory h2 {
+    font-size: clamp(2.2rem, 7.5vw, 3.6rem);
+    text-align: center;
+    margin-bottom: 1rem;
+    background: linear-gradient(90deg, #ff6fa0, #ffb347, #4ad95b, #4a9eff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .victory .stars { font-size: 4rem; margin-bottom: 1.5rem; animation: bounce 1.2s ease-in-out infinite; }
+  .victory .final-msg { font-size: 1.15rem; color: var(--ink-soft); text-align: center; margin-bottom: 2rem; }
+
+  /* ---------- Progress dots ---------- */
+  .dots {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.8rem;
+  }
+  .dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #e0dcd0;
+    border: 2px solid #c0b9a6;
+    transition: background 0.3s ease, border-color 0.3s ease;
+  }
+  .dot.done { background: #5cc863; border-color: #3fa246; }
+  .dot.current { background: #ffb347; border-color: #e09020; animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.2); }
+  }
+
+  /* ---------- Footer / back link ---------- */
+  .footer-link {
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .footer-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<!-- Floating bubble ambience -->
+<div class="bubble" style="width:40px;height:40px;background:#ffc9dd;left:8%;top:100vh;animation-duration:22s;"></div>
+<div class="bubble" style="width:60px;height:60px;background:#c9e4ff;left:72%;top:100vh;animation-duration:30s;animation-delay:-8s;"></div>
+<div class="bubble" style="width:28px;height:28px;background:#fff0a0;left:45%;top:100vh;animation-duration:18s;animation-delay:-4s;"></div>
+<div class="bubble" style="width:50px;height:50px;background:#c9ffd8;left:90%;top:100vh;animation-duration:26s;animation-delay:-14s;"></div>
+
+<!-- ============ HOME ============ -->
+<section id="home" class="screen home active">
+  <div class="mascot">🧸</div>
+  <h1>Let's learning English</h1>
+  <p class="sub">A fun picture quiz for little learners ✨</p>
+  <button id="startBtn" class="big-btn pink">▶ Start</button>
+  <a class="footer-link" href="projects.html">← Back to Projects</a>
+</section>
+
+<!-- ============ QUESTION 1 ============ -->
+<section id="q1" class="screen question">
+  <div class="q-label"><span class="q-num">Question 1 of 3</span></div>
+  <div class="pic">
+    <img id="img1" src="1.jpg" alt="apple" onerror="this.hidden=true;">
+    <span class="emoji-fallback">🍎</span>
+  </div>
+  <div class="options" data-q="1">
+    <button class="opt" data-answer="apple">apple</button>
+    <button class="opt" data-answer="banana">banana</button>
+    <button class="opt" data-answer="pear">pear</button>
+    <button class="opt" data-answer="grape">grape</button>
+  </div>
+  <div class="dots">
+    <span class="dot current" data-dot="1"></span>
+    <span class="dot" data-dot="2"></span>
+    <span class="dot" data-dot="3"></span>
+  </div>
+  <a class="footer-link" href="projects.html">← Back to Projects</a>
+</section>
+
+<!-- ============ QUESTION 2 ============ -->
+<section id="q2" class="screen question">
+  <div class="q-label"><span class="q-num">Question 2 of 3</span></div>
+  <div class="pic">
+    <img id="img2" src="2.jpg" alt="dog" onerror="this.hidden=true;">
+    <span class="emoji-fallback">🐶</span>
+  </div>
+  <div class="options" data-q="2">
+    <button class="opt" data-answer="cat">cat</button>
+    <button class="opt" data-answer="mouse">mouse</button>
+    <button class="opt" data-answer="bird">bird</button>
+    <button class="opt" data-answer="dog">dog</button>
+  </div>
+  <div class="dots">
+    <span class="dot done" data-dot="1"></span>
+    <span class="dot current" data-dot="2"></span>
+    <span class="dot" data-dot="3"></span>
+  </div>
+  <a class="footer-link" href="projects.html">← Back to Projects</a>
+</section>
+
+<!-- ============ QUESTION 3 ============ -->
+<section id="q3" class="screen question">
+  <div class="q-label"><span class="q-num">Question 3 of 3</span></div>
+  <div class="pic">
+    <img id="img3" src="3.jpg" alt="eye" onerror="this.hidden=true;">
+    <span class="emoji-fallback">👁️</span>
+  </div>
+  <div class="options" data-q="3">
+    <button class="opt" data-answer="hand">hand</button>
+    <button class="opt" data-answer="foot">foot</button>
+    <button class="opt" data-answer="nose">nose</button>
+    <button class="opt" data-answer="eye">eye</button>
+  </div>
+  <div class="dots">
+    <span class="dot done" data-dot="1"></span>
+    <span class="dot done" data-dot="2"></span>
+    <span class="dot current" data-dot="3"></span>
+  </div>
+  <a class="footer-link" href="projects.html">← Back to Projects</a>
+</section>
+
+<!-- ============ VICTORY (hidden until Q3 answered correctly) ============ -->
+<section id="victory" class="screen victory">
+  <div class="stars">🎉 ⭐ 🎊</div>
+  <h2>You did it!</h2>
+  <p class="final-msg">Great job, little learner!<br>You know your English words! 🌟</p>
+  <button id="playAgainBtn" class="big-btn green">Play Again ↺</button>
+  <a class="footer-link" href="projects.html">← Back to Projects</a>
+</section>
+
+<script>
+  (function () {
+    "use strict";
+
+    // Question data (truth source)
+    var QUESTIONS = {
+      q1: { correct: "apple",  next: "q2" },
+      q2: { correct: "dog",    next: "q3" },
+      q3: { correct: "eye",    next: "victory" }
+    };
+
+    var currentQ = null;
+    var advanceTimer = null;
+
+    // State machine: exactly one screen visible at a time
+    function showScreen(id) {
+      var screens = document.querySelectorAll(".screen");
+      for (var i = 0; i < screens.length; i++) {
+        screens[i].classList.toggle("active", screens[i].id === id);
+      }
+      currentQ = id in QUESTIONS ? id : null;
+    }
+
+    // Speak a word using Web Speech API (child-friendly pace)
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = 0.82;
+        u.pitch = 1.1;
+        window.speechSynthesis.speak(u);
+      } catch (e) { /* no speech, silently skip */ }
+    }
+
+    // Handle every button click inside an options grid (event delegation)
+    document.querySelectorAll(".options").forEach(function (grid) {
+      grid.addEventListener("click", function (ev) {
+        var btn = ev.target.closest(".opt");
+        if (!btn) return;
+        if (btn.classList.contains("wrong") || btn.classList.contains("right")) return; // done
+        if (!currentQ) return;
+
+        var correct = QUESTIONS[currentQ].correct;
+        var chosen = btn.dataset.answer;
+
+        if (chosen === correct) {
+          // RIGHT ANSWER — green check + speak word + advance
+          btn.classList.add("right");
+          addMark(btn, "check");
+          speak(correct);
+
+          if (advanceTimer) clearTimeout(advanceTimer);
+          advanceTimer = setTimeout(function () {
+            showScreen(QUESTIONS[currentQ].next);
+          }, 900);
+        } else {
+          // WRONG ANSWER — red cross, keep all options visible
+          btn.classList.add("wrong");
+          addMark(btn, "cross");
+        }
+      });
+    });
+
+    function addMark(btn, type) {
+      var mark = document.createElement("span");
+      mark.className = "mark " + type;
+      mark.textContent = type === "check" ? "✓" : "✗";
+      btn.appendChild(mark);
+    }
+
+    // Reset question state so playing again is clean
+    function resetAll() {
+      document.querySelectorAll(".opt").forEach(function (b) {
+        b.classList.remove("wrong", "right");
+        var m = b.querySelector(".mark");
+        if (m) m.remove();
+      });
+      // restore progress dots to initial (only q1 current)
+      document.querySelectorAll(".dot").forEach(function (d) {
+        d.classList.remove("done", "current");
+        if (d.dataset.dot === "1") d.classList.add("current");
+      });
+    }
+
+    // Home → Q1
+    document.getElementById("startBtn").addEventListener("click", function () {
+      resetAll();
+      showScreen("q1");
+    });
+
+    // Victory → home
+    document.getElementById("playAgainBtn").addEventListener("click", function () {
+      if (advanceTimer) clearTimeout(advanceTimer);
+      showScreen("home");
+    });
+
+    // Initial state — ensure home is active on first paint
+    showScreen("home");
+  })();
+</script>
+
+</body>
+</html>
